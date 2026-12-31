@@ -29,6 +29,7 @@
                 <p id="user-info" class="text-xs text-slate-300"></p>
             </div>
             <div class="flex items-center gap-2">
+                <a href="admin.html" id="link-admin" class="hidden bg-gold text-navy hover:bg-amber-400 text-xs px-3 py-1.5 rounded font-bold transition">Panel Admin</a>
                 <button onclick="editNamaProfil()" class="bg-slate-800 hover:bg-slate-700 text-gold border border-gold/40 text-xs px-3 py-1.5 rounded font-semibold transition">Edit Nama</button>
                 <button onclick="loadData()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Refresh</button>
                 <button onclick="logout()" class="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Keluar</button>
@@ -88,7 +89,7 @@
         </div>
 
         <!-- Ringkasan Statistik -->
-        <div id="stats-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
             <div class="bg-white p-4 rounded-xl shadow border-l-4 border-navy">
                 <p class="text-xs text-slate-500 font-medium">Total Nilai Titipan</p>
                 <p id="stat-modal" class="text-lg font-bold text-navy mt-1">Rp 0</p>
@@ -98,26 +99,18 @@
                 <p id="stat-jual" class="text-lg font-bold text-blue-600 mt-1">Rp 0</p>
             </div>
             <div class="bg-white p-4 rounded-xl shadow border-l-4 border-gold">
-                <p id="label-diambil" class="text-xs text-slate-500 font-medium">Sdh Diambil</p>
+                <p class="text-xs text-slate-500 font-medium">Sdh Diambil</p>
                 <p id="stat-diambil" class="text-lg font-bold text-amber-600 mt-1">Rp 0</p>
             </div>
-            <div id="card-saldo-kantin" class="hidden bg-white p-4 rounded-xl shadow border-l-4 border-emerald-500">
-                <p class="text-xs text-slate-500 font-medium">Saldo Keuntungan Kantin</p>
-                <p id="stat-saldo-kantin" class="text-lg font-bold text-emerald-600 mt-1">Rp 0</p>
-                <div class="flex gap-1.5 mt-2">
-                    <button type="button" onclick="ubahSaldoKantin(1)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-1 rounded transition">+ Tambah</button>
-                    <button type="button" onclick="ubahSaldoKantin(-1)" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold py-1 rounded transition">- Kurang</button>
-                </div>
-            </div>
-            <div id="card-profit" class="bg-white p-4 rounded-xl shadow border-l-4 border-emerald-500">
-                <p id="label-profit" class="text-xs text-slate-500 font-medium">Untung Kantin (10%)</p>
+            <div class="bg-white p-4 rounded-xl shadow border-l-4 border-emerald-500">
+                <p id="label-profit" class="text-xs text-slate-500 font-medium">Hak Saya (90% Laku)</p>
                 <p id="stat-profit" class="text-lg font-bold text-emerald-600 mt-1">Rp 0</p>
             </div>
         </div>
 
         <!-- Form Input -->
         <div class="grid md:grid-cols-2 gap-4 mb-6">
-            <!-- Form Barang Masuk (Tanpa Modal, Harga Jual Max 7000) -->
+            <!-- Form Barang Masuk -->
             <div class="bg-white p-5 rounded-xl shadow">
                 <h3 class="font-bold text-navy border-b pb-2 mb-4 flex items-center gap-2">
                     <span class="w-2 h-5 bg-navy rounded-sm inline-block"></span>
@@ -145,7 +138,7 @@
                 </form>
             </div>
 
-            <!-- Form Input Hasil Penjualan (Tanpa Tombol Kirim WA di Form) -->
+            <!-- Form Input Hasil Penjualan -->
             <div class="bg-white p-5 rounded-xl shadow flex flex-col justify-between">
                 <div>
                     <h3 class="font-bold text-amber-700 border-b pb-2 mb-4 flex items-center gap-2">
@@ -154,7 +147,7 @@
                     </h3>
                     <form id="form-ambil" onsubmit="tambahPengambilan(event)" class="space-y-3">
                         <div>
-                            <label class="block text-xs font-semibold mb-1">Pilih Barang Titipan (Otomatis dari Barang Masuk)</label>
+                            <label class="block text-xs font-semibold mb-1">Pilih Barang Titipan (Sisa &gt; 0)</label>
                             <select id="out-barang" onchange="onSelectBarang()" required class="w-full border rounded px-3 py-2 text-sm bg-white">
                                 <option value="">-- Pilih Barang --</option>
                             </select>
@@ -199,24 +192,6 @@
             </div>
         </div>
 
-        <!-- Tabel Rekap Per Supplier (Admin) -->
-        <div id="admin-rekap-section" class="hidden bg-white p-4 rounded-xl shadow mb-6 overflow-hidden">
-            <h3 class="font-bold text-navy mb-3 text-sm border-b pb-2">Rekap Saldo & Utang per Supplier</h3>
-            <div class="overflow-x-auto">
-                <table class="w-full text-xs text-left">
-                    <thead class="bg-navy text-gold">
-                        <tr>
-                            <th class="p-2.5">Nama Supplier</th>
-                            <th class="p-2.5 text-right">Est. Jual</th>
-                            <th class="p-2.5 text-right">Sdh Diambil</th>
-                            <th class="p-2.5 text-right">Untung Kantin (10%)</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabel-rekap" class="divide-y"></tbody>
-                </table>
-            </div>
-        </div>
-
         <!-- Tabel Riwayat -->
         <div class="grid md:grid-cols-2 gap-4">
             <!-- Riwayat Barang Masuk -->
@@ -240,15 +215,15 @@
 
             <!-- Riwayat Hasil Penjualan -->
             <div class="bg-white p-4 rounded-xl shadow overflow-hidden">
-                <h3 class="font-bold text-amber-700 mb-3 text-sm">Riwayat Hasil Penjualan / Ambil Dana</h3>
+                <h3 class="font-bold text-amber-700 mb-3 text-sm">Riwayat Hasil Penjualan / Nagih WA</h3>
                 <div class="overflow-x-auto">
                     <table class="w-full text-xs text-left">
                         <thead class="bg-slate-100 text-slate-600">
                             <tr>
                                 <th class="p-2">Tgl Ambil</th>
-                                <th class="p-2">Barang & Rincian</th>
+                                <th class="p-2">Barang & Status</th>
                                 <th class="p-2 text-right">Dibayar</th>
-                                <th class="p-2 text-center">WA</th>
+                                <th class="p-2 text-center">Nagih</th>
                             </tr>
                         </thead>
                         <tbody id="tabel-ambil" class="divide-y"></tbody>
@@ -264,7 +239,7 @@
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         const WA_TARGET = '6285161999315';
-        const PERSEN_KANTIN = 10; // Tetap 10% dari harga jual, tidak bisa diubah
+        const PERSEN_KANTIN = 10;
         const MAX_HARGA_JUAL = 7000;
 
         let isRegister = false;
@@ -275,7 +250,6 @@
         let allProfiles = [];
         let allBarang = [];
         let allAmbil = [];
-        let kasPenyesuaian = 0;
 
         const formatRp = (angka) => 'Rp ' + Math.round(Number(angka || 0)).toLocaleString('id-ID');
         const formatTgl = (iso) => new Date(iso).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
@@ -289,7 +263,7 @@
         }
 
         function getSisaStok(barangId) {
-            const b = allBarang.find(x => x.id === barangId);
+            const b = allBarang.find(x => Number(x.id) === Number(barangId));
             if (!b) return 0;
             const terpakai = allAmbil
                 .filter(a => Number(a.barang_masuk_id) === Number(barangId))
@@ -305,9 +279,10 @@
             const isAdmin = currentProfile?.role === 'admin';
             const filterId = isAdmin ? (document.getElementById('filter-supplier')?.value || 'all') : currentUser?.id;
 
+            // Barang yang sudah disimpan hasilnya (sisa <= 0) dihilangkan dari pilihan
             const daftar = allBarang.filter(b => {
-                if (isAdmin && filterId === 'all') return true;
-                return b.supplier_id === filterId;
+                const matchSup = (isAdmin && filterId === 'all') ? true : b.supplier_id === filterId;
+                return matchSup && getSisaStok(b.id) > 0;
             });
 
             daftar.forEach(b => {
@@ -327,7 +302,7 @@
         function onSelectBarang() {
             const id = Number(document.getElementById('out-barang').value);
             const infoEl = document.getElementById('out-barang-info');
-            const b = allBarang.find(x => x.id === id);
+            const b = allBarang.find(x => Number(x.id) === id);
 
             if (!b) {
                 infoEl.classList.add('hidden');
@@ -343,16 +318,13 @@
 
         function hitungForm() {
             const barangId = Number(document.getElementById('out-barang').value);
-            const b = allBarang.find(x => x.id === barangId);
+            const b = allBarang.find(x => Number(x.id) === barangId);
             const terjual = Math.max(0, Number(document.getElementById('out-terjual').value || 0));
             const retur = Math.max(0, Number(document.getElementById('out-retur').value || 0));
 
-            if (!b) {
-                return { b: null, terjual, retur, omzet: 0, untungKantin: 0, totalBayar: 0 };
-            }
+            if (!b) return { b: null, terjual, retur, omzet: 0, untungKantin: 0, totalBayar: 0 };
 
-            const hargaJual = Number(b.harga_jual_kantin || 0);
-            const omzet = terjual * hargaJual;
+            const omzet = terjual * Number(b.harga_jual_kantin || 0);
             const untungKantin = Math.round(omzet * (PERSEN_KANTIN / 100));
             const totalBayar = omzet - untungKantin;
             return { b, terjual, retur, omzet, untungKantin, totalBayar };
@@ -364,68 +336,33 @@
             document.getElementById('form-total-bayar').innerText = formatRp(totalBayar);
         }
 
-        function buildWAText({ nama, tanggalAmbil, namaBarang, hargaJual, terjual, retur, omzet, untungKantin, totalBayar, tujuan, note }) {
-            const lines = [
-                `Punya ${nama || 'Supplier'}`,
-                `Tanggal Ambil: ${tanggalAmbil}`,
-                '',
-                `Barang: ${namaBarang || '-'}`,
-                `Terjual: ${terjual} pcs x ${formatRp(hargaJual)} = ${formatRp(omzet)}`,
-                `Tidak Laku / Rusak: ${retur} pcs`,
-                '',
-                `Keuntungan Kantin (10%) = ${formatRp(untungKantin)}`,
-                `Total Harus Dibayar Kantin = ${formatRp(totalBayar)}`,
-                `Dikirim ke: ${tujuan || '-'}`
-            ];
-            if (note && note.trim()) {
-                lines.push('');
-                lines.push('Note:');
-                lines.push(`- ${note.trim()}`);
-            }
-            return lines.join('\n');
-        }
-
-        function kirimWARiwayat(id) {
-            const a = allAmbil.find(item => item.id === id);
+        function nagihWA(id) {
+            const a = allAmbil.find(item => Number(item.id) === Number(id));
             if (!a) return;
             const b = allBarang.find(x => Number(x.id) === Number(a.barang_masuk_id));
             const omzet = Number(a.jumlah_uang || 0);
             const untung = a.untung_kantin != null ? Number(a.untung_kantin) : Math.round(omzet * (PERSEN_KANTIN / 100));
             const bersih = a.nominal_bersih != null ? Number(a.nominal_bersih) : (omzet - untung);
-            const tglAmbilRaw = a.tanggal_ambil || a.tanggal;
+            const nama = a.profiles?.nama_lengkap || getNamaAkun(currentProfile, currentUser);
+            const tglAmbil = formatTglLengkap(a.tanggal_ambil || a.tanggal);
+            const statusText = a.status_bayar === 'sudah_dibayar'
+                ? `SUDAH DIBAYAR (${a.dikonfirmasi_at ? formatTglLengkap(a.dikonfirmasi_at) : 'Terkonfirmasi'})`
+                : 'MENUNGGU KONFIRMASI ADMIN';
 
-            const teks = buildWAText({
-                nama: a.profiles?.nama_lengkap || getNamaAkun(currentProfile, currentUser),
-                tanggalAmbil: formatTglLengkap(tglAmbilRaw),
-                namaBarang: b ? `${b.nama_barang} (Masuk ${formatTgl(b.tanggal)})` : (a.rincian_terjual || '-'),
-                hargaJual: b ? b.harga_jual_kantin : 0,
-                terjual: Number(a.qty_terjual || 0),
-                retur: Number(a.qty_retur || 0),
-                omzet,
-                untungKantin: untung,
-                totalBayar: bersih,
-                tujuan: a.tujuan_kirim || '-',
-                note: a.keterangan || ''
-            });
-            window.open(`https://wa.me/${WA_TARGET}?text=${encodeURIComponent(teks)}`, '_blank');
-        }
+            const lines = [
+                `Assalamu'alaikum Kantin Al Bashiroh, mohon konfirmasi pembayaran hasil titipan:`,
+                `Punya: ${nama}`,
+                `Tanggal Ambil: ${tglAmbil}`,
+                `Barang: ${b ? `${b.nama_barang} (Masuk ${formatTgl(b.tanggal)})` : (a.rincian_terjual || '-')}`,
+                `Terjual: ${a.qty_terjual || 0} pcs | Retur/Rusak: ${a.qty_retur || 0} pcs`,
+                `Untung Kantin (10%): ${formatRp(untung)}`,
+                `Tagihan Dibayar Kantin: ${formatRp(bersih)}`,
+                `Dikirim ke: ${a.tujuan_kirim || '-'}`,
+                `Status: ${statusText}`
+            ];
+            if (a.keterangan) lines.push(`Note: ${a.keterangan}`);
 
-        async function ubahSaldoKantin(arah) {
-            if (currentProfile?.role !== 'admin') return;
-            const aksiLabel = arah > 0 ? 'Tambah' : 'Kurang';
-            const inputNominal = prompt(`Nominal ${aksiLabel} Saldo Keuntungan Kantin (Rp):`);
-            if (!inputNominal) return;
-            const nominal = Number(inputNominal.replace(/[^0-9]/g, ''));
-            if (!nominal || nominal <= 0) return alert('Nominal harus lebih dari 0.');
-
-            const ket = prompt(`Keterangan ${aksiLabel} (opsional):`) || `${aksiLabel} saldo kantin`;
-            const { error } = await supabaseClient.from('kas_kantin').insert({
-                perubahan: arah * nominal,
-                keterangan: ket.trim(),
-                created_by: currentUser.id
-            });
-            if (error) return alert('Gagal mengubah saldo kantin: ' + error.message);
-            loadData();
+            window.open(`https://wa.me/${WA_TARGET}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
         }
 
         function toggleAuthMode() {
@@ -448,22 +385,16 @@
             const email = document.getElementById('auth-email').value.trim();
             const password = document.getElementById('auth-password').value;
             const nama = document.getElementById('auth-name').value.trim();
-
             if (!nama) return showAlert('Nama lengkap / nama usaha wajib diisi saat daftar.');
 
             const { data, error } = await supabaseClient.auth.signUp({
-                email,
-                password,
-                options: { data: { nama_lengkap: nama } }
+                email, password, options: { data: { nama_lengkap: nama } }
             });
             if (error) return showAlert(error.message);
 
             if (data.user) {
                 await supabaseClient.from('profiles').upsert({
-                    id: data.user.id,
-                    email: email,
-                    nama_lengkap: nama,
-                    role: 'supplier'
+                    id: data.user.id, email, nama_lengkap: nama, role: 'supplier'
                 }, { onConflict: 'id' });
                 showAlert('Pendaftaran berhasil! Silakan login.', false);
                 toggleAuthMode();
@@ -473,10 +404,8 @@
         async function handleLogin() {
             const email = document.getElementById('auth-email').value.trim();
             const password = document.getElementById('auth-password').value;
-
             const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
             if (error) return showAlert('Login gagal: ' + error.message);
-
             checkUser();
         }
 
@@ -484,14 +413,9 @@
             const namaSekarang = getNamaAkun(currentProfile, currentUser);
             const namaBaru = prompt('Masukkan Nama Lengkap / Nama Usaha:', namaSekarang);
             if (!namaBaru || !namaBaru.trim()) return;
-
             const cleanName = namaBaru.trim();
             await supabaseClient.auth.updateUser({ data: { nama_lengkap: cleanName } });
-            const { error } = await supabaseClient
-                .from('profiles')
-                .update({ nama_lengkap: cleanName })
-                .eq('id', currentUser.id);
-
+            const { error } = await supabaseClient.from('profiles').update({ nama_lengkap: cleanName }).eq('id', currentUser.id);
             if (error) return alert('Gagal update nama: ' + error.message);
             await checkUser();
         }
@@ -506,7 +430,6 @@
             const btnAll = document.getElementById('btn-mode-all');
             const btnMine = document.getElementById('btn-mode-mine');
             const select = document.getElementById('filter-supplier');
-
             if (mode === 'all') {
                 btnAll.className = 'text-xs px-3 py-1.5 rounded font-semibold bg-navy text-gold transition';
                 btnMine.className = 'text-xs px-3 py-1.5 rounded font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition';
@@ -528,16 +451,8 @@
         async function checkUser() {
             const { data: { user } } = await supabaseClient.auth.getUser();
             if (!user) return;
-
             currentUser = user;
             const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
-
-            const metaNama = user.user_metadata?.nama_lengkap;
-            if (profile && metaNama && metaNama.trim() && profile.nama_lengkap !== metaNama.trim()) {
-                await supabaseClient.from('profiles').update({ nama_lengkap: metaNama.trim() }).eq('id', user.id);
-                profile.nama_lengkap = metaNama.trim();
-            }
-
             currentProfile = profile || { id: user.id, nama_lengkap: getNamaAkun(null, user), role: 'supplier' };
 
             document.getElementById('auth-section').classList.add('hidden');
@@ -550,8 +465,7 @@
 
             if (currentProfile.role === 'admin') {
                 document.getElementById('admin-toolbar').classList.remove('hidden');
-                document.getElementById('card-saldo-kantin').classList.remove('hidden');
-                document.getElementById('stats-grid').className = 'grid grid-cols-2 md:grid-cols-5 gap-3 mb-6';
+                document.getElementById('link-admin').classList.remove('hidden');
             }
 
             loadData();
@@ -559,30 +473,16 @@
 
         async function loadData() {
             const isAdmin = currentProfile.role === 'admin';
-
-            const reqBarang = supabaseClient
-                .from('barang_masuk')
-                .select('*, profiles(nama_lengkap)')
-                .order('tanggal', { ascending: false });
-
-            const reqAmbil = supabaseClient
-                .from('pengambilan_dana')
-                .select('*, profiles(nama_lengkap)')
-                .order('tanggal', { ascending: false });
-
-            const promises = [reqBarang, reqAmbil];
-            if (isAdmin) {
-                promises.push(supabaseClient.from('profiles').select('*').order('nama_lengkap'));
-                promises.push(supabaseClient.from('kas_kantin').select('perubahan'));
-            }
+            const promises = [
+                supabaseClient.from('barang_masuk').select('*, profiles(nama_lengkap)').order('tanggal', { ascending: false }),
+                supabaseClient.from('pengambilan_dana').select('*, profiles(nama_lengkap)').order('tanggal', { ascending: false })
+            ];
+            if (isAdmin) promises.push(supabaseClient.from('profiles').select('*').order('nama_lengkap'));
 
             const results = await Promise.all(promises);
             allBarang = results[0].data || [];
             allAmbil = results[1].data || [];
             allProfiles = isAdmin ? (results[2].data || []) : [];
-            kasPenyesuaian = isAdmin
-                ? (results[3].data || []).reduce((sum, r) => sum + Number(r.perubahan || 0), 0)
-                : 0;
 
             if (isAdmin) {
                 const select = document.getElementById('filter-supplier');
@@ -606,21 +506,17 @@
             const barangFiltered = filterId === 'all' ? allBarang : allBarang.filter(b => b.supplier_id === filterId);
             const ambilFiltered = filterId === 'all' ? allAmbil : allAmbil.filter(a => a.supplier_id === filterId);
 
-            let totalTitipan = 0, totalDiambil = 0, totalUntungKantin = 0;
+            let totalTitipan = 0, totalDiambil = 0, totalUntung = 0;
 
             const tbBarang = document.getElementById('tabel-barang');
             tbBarang.innerHTML = '';
             barangFiltered.forEach(b => {
                 totalTitipan += Number(b.jumlah) * Number(b.harga_jual_kantin);
                 const sisa = getSisaStok(b.id);
-                const namaSup = b.profiles?.nama_lengkap || (b.supplier_id === currentUser.id ? getNamaAkun(currentProfile, currentUser) : '-');
                 tbBarang.innerHTML += `
                     <tr>
                         <td class="p-2 whitespace-nowrap">${formatTgl(b.tanggal)}</td>
-                        <td class="p-2">
-                            <div class="font-medium">${b.nama_barang}</div>
-                            ${isAdmin && filterId === 'all' ? `<div class="text-[10px] text-slate-400">${namaSup}</div>` : ''}
-                        </td>
+                        <td class="p-2 font-medium">${b.nama_barang}</td>
                         <td class="p-2 text-center">${b.jumlah}</td>
                         <td class="p-2 text-center font-semibold ${sisa > 0 ? 'text-blue-600' : 'text-slate-400'}">${sisa}</td>
                         <td class="p-2 text-right">${formatRp(b.harga_jual_kantin)}</td>
@@ -633,113 +529,63 @@
                 const omzet = Number(a.jumlah_uang || 0);
                 const untung = a.untung_kantin != null ? Number(a.untung_kantin) : Math.round(omzet * (PERSEN_KANTIN / 100));
                 const bersih = a.nominal_bersih != null ? Number(a.nominal_bersih) : (omzet - untung);
-                totalDiambil += bersih;
-                totalUntungKantin += untung;
+                totalUntung += untung;
+                if (a.status_bayar === 'sudah_dibayar') totalDiambil += bersih;
 
-                const namaSup = a.profiles?.nama_lengkap || (a.supplier_id === currentUser.id ? getNamaAkun(currentProfile, currentUser) : '-');
                 const b = allBarang.find(x => Number(x.id) === Number(a.barang_masuk_id));
                 const judulBarang = b ? `${b.nama_barang} (Masuk ${formatTgl(b.tanggal)})` : (a.rincian_terjual || '-');
                 const tglAmbilRaw = a.tanggal_ambil || a.tanggal;
+                const isPaid = a.status_bayar === 'sudah_dibayar';
+                const badgeStatus = isPaid
+                    ? `<span class="inline-block bg-emerald-100 text-emerald-700 text-[10px] font-bold px-1.5 py-0.5 rounded">Sudah Dibayar${a.dikonfirmasi_at ? ` (${formatTgl(a.dikonfirmasi_at)})` : ''}</span>`
+                    : `<span class="inline-block bg-amber-100 text-amber-800 text-[10px] font-bold px-1.5 py-0.5 rounded">Menunggu Konfirmasi Admin</span>`;
 
                 tbAmbil.innerHTML += `
                     <tr>
                         <td class="p-2 whitespace-nowrap">${formatTgl(tglAmbilRaw)}</td>
                         <td class="p-2">
-                            ${isAdmin && filterId === 'all' ? `<div class="font-semibold text-navy">${namaSup}</div>` : ''}
                             <div class="font-medium text-slate-800">${judulBarang}</div>
                             <div class="text-[10px] text-slate-600">Laku: <b>${a.qty_terjual || 0}</b> | Retur/Rusak: <b>${a.qty_retur || 0}</b> | Ke: ${a.tujuan_kirim || '-'}</div>
-                            ${a.keterangan ? `<div class="text-[10px] text-slate-400">Note: ${a.keterangan}</div>` : ''}
+                            <div class="mt-1">${badgeStatus}</div>
                         </td>
                         <td class="p-2 text-right font-bold text-amber-700 whitespace-nowrap">
                             ${formatRp(bersih)}
                             <div class="text-[10px] text-emerald-600">Untung: ${formatRp(untung)}</div>
                         </td>
                         <td class="p-2 text-center whitespace-nowrap">
-                            <button onclick="kirimWARiwayat(${a.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] px-2 py-1 rounded font-semibold">WA</button>
+                            <button onclick="nagihWA(${a.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] px-2 py-1 rounded font-semibold">WA</button>
                         </td>
                     </tr>`;
             });
 
             populateDropdownBarang();
 
-            const rekapSection = document.getElementById('admin-rekap-section');
-            if (isAdmin && filterId === 'all') {
-                rekapSection.classList.remove('hidden');
-                const mapSupplier = {};
-                allProfiles.forEach(p => {
-                    mapSupplier[p.id] = { nama: p.id === currentUser.id ? `${p.nama_lengkap} (Saya)` : p.nama_lengkap, jual: 0, diambil: 0, untung: 0 };
-                });
-                allBarang.forEach(b => {
-                    if (!mapSupplier[b.supplier_id]) {
-                        mapSupplier[b.supplier_id] = { nama: b.profiles?.nama_lengkap || 'Supplier', jual: 0, diambil: 0, untung: 0 };
-                    }
-                    mapSupplier[b.supplier_id].jual += Number(b.jumlah) * Number(b.harga_jual_kantin);
-                });
-                allAmbil.forEach(a => {
-                    if (!mapSupplier[a.supplier_id]) {
-                        mapSupplier[a.supplier_id] = { nama: a.profiles?.nama_lengkap || 'Supplier', jual: 0, diambil: 0, untung: 0 };
-                    }
-                    const omzet = Number(a.jumlah_uang || 0);
-                    const untung = a.untung_kantin != null ? Number(a.untung_kantin) : Math.round(omzet * (PERSEN_KANTIN / 100));
-                    const bersih = a.nominal_bersih != null ? Number(a.nominal_bersih) : (omzet - untung);
-                    mapSupplier[a.supplier_id].diambil += bersih;
-                    mapSupplier[a.supplier_id].untung += untung;
-                });
-
-                const tbRekap = document.getElementById('tabel-rekap');
-                tbRekap.innerHTML = '';
-                Object.values(mapSupplier).forEach(s => {
-                    if (s.jual === 0 && s.diambil === 0) return;
-                    tbRekap.innerHTML += `
-                        <tr>
-                            <td class="p-2.5 font-semibold">${s.nama}</td>
-                            <td class="p-2.5 text-right">${formatRp(s.jual)}</td>
-                            <td class="p-2.5 text-right text-amber-700 font-bold">${formatRp(s.diambil)}</td>
-                            <td class="p-2.5 text-right font-bold text-emerald-600">${formatRp(s.untung)}</td>
-                        </tr>`;
-                });
-            } else {
-                rekapSection.classList.add('hidden');
-            }
-
             document.getElementById('stat-modal').innerText = formatRp(totalTitipan);
             document.getElementById('stat-jual').innerText = formatRp(totalTitipan);
             document.getElementById('stat-diambil').innerText = formatRp(totalDiambil);
 
-            if (isAdmin) {
-                const saldoKantin = totalUntungKantin + kasPenyesuaian;
-                document.getElementById('stat-saldo-kantin').innerText = formatRp(saldoKantin);
-            }
-
             if (isViewingMine) {
-                document.getElementById('label-diambil').innerText = 'Sdh Diambil';
                 document.getElementById('label-profit').innerText = 'Hak Saya (90% Laku)';
                 document.getElementById('stat-profit').innerText = formatRp(totalDiambil);
             } else {
-                document.getElementById('label-diambil').innerText = 'Sdh Diambil';
                 document.getElementById('label-profit').innerText = 'Untung Kantin (10% Tetap)';
-                document.getElementById('stat-profit').innerText = formatRp(totalUntungKantin);
+                document.getElementById('stat-profit').innerText = formatRp(totalUntung);
             }
         }
 
         async function tambahBarang(e) {
             e.preventDefault();
             const hargaJual = Number(document.getElementById('in-jual').value);
-            if (hargaJual <= 0 || hargaJual > MAX_HARGA_JUAL) {
-                return alert('Harga jual maksimal Rp 7.000.');
-            }
+            if (hargaJual <= 0 || hargaJual > MAX_HARGA_JUAL) return alert('Harga jual maksimal Rp 7.000.');
 
-            const payload = {
+            const { error } = await supabaseClient.from('barang_masuk').insert({
                 supplier_id: currentUser.id,
                 nama_barang: document.getElementById('in-nama').value.trim(),
                 jumlah: Number(document.getElementById('in-qty').value),
                 harga_modal_supplier: hargaJual,
                 harga_jual_kantin: hargaJual
-            };
-
-            const { error } = await supabaseClient.from('barang_masuk').insert(payload);
+            });
             if (error) return alert('Gagal menyimpan: ' + error.message);
-
             e.target.reset();
             loadData();
         }
@@ -754,10 +600,7 @@
                 return alert(`Jumlah terjual + tidak laku/rusak (${terjual + retur}) melebihi sisa stok (${sisa} pcs).`);
             }
 
-            const tujuan = document.getElementById('out-tujuan').value.trim();
-            const note = document.getElementById('out-ket').value.trim();
-
-            const payload = {
+            const { error } = await supabaseClient.from('pengambilan_dana').insert({
                 supplier_id: b.supplier_id,
                 barang_masuk_id: b.id,
                 tanggal_ambil: new Date().toISOString().slice(0, 10),
@@ -767,14 +610,12 @@
                 potongan_persen: PERSEN_KANTIN,
                 untung_kantin: untungKantin,
                 nominal_bersih: totalBayar,
-                tujuan_kirim: tujuan,
+                tujuan_kirim: document.getElementById('out-tujuan').value.trim(),
                 rincian_terjual: `${b.nama_barang} (Masuk ${formatTgl(b.tanggal)}) - Laku: ${terjual}, Retur/Rusak: ${retur}`,
-                keterangan: note
-            };
-
-            const { error } = await supabaseClient.from('pengambilan_dana').insert(payload);
+                keterangan: document.getElementById('out-ket').value.trim(),
+                status_bayar: 'menunggu'
+            });
             if (error) return alert('Gagal menyimpan: ' + error.message);
-
             e.target.reset();
             updateRingkasanForm();
             loadData();
