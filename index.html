@@ -180,9 +180,8 @@
     </div>
 
     <script>
-        // GANTI DENGAN KUNCI SUPABASE ANDA
-        const SUPABASE_URL = 'https://URL_PROYEK_ANDA.supabase.co';
-        const SUPABASE_ANON_KEY = 'KEY_ANON_ANDA';
+        const SUPABASE_URL = 'https://wxnfcvbjpjcdwwyubeld.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind4bmZjdmJqcGpjZHd3eXViZWxkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2NjYxNjYsImV4cCI6MjExNDI0MjE2Nn0.Qk2fPJ0eIfhXpS_FfZSdA5ehh0U98xFHO0_O9w_jlSY';
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let isRegister = false;
@@ -264,13 +263,11 @@
         }
 
         async function loadData() {
-            // Ambil Barang Masuk
             const { data: barang } = await supabaseClient
                 .from('barang_masuk')
                 .select('*, profiles(nama_lengkap)')
                 .order('tanggal', { ascending: false });
 
-            // Ambil Pengambilan Dana
             const { data: ambil } = await supabaseClient
                 .from('pengambilan_dana')
                 .select('*, profiles(nama_lengkap)')
@@ -313,11 +310,9 @@
             document.getElementById('stat-diambil').innerText = formatRp(totalDiambil);
 
             if (currentProfile.role === 'admin') {
-                // Untuk Admin: Potensi Untung = Total Nilai Jual - Total Modal Supplier
                 const profit = totalJual - totalModal;
                 document.getElementById('stat-profit').innerText = formatRp(profit);
             } else {
-                // Untuk Supplier: Sisa yang belum diambil = Total Modal - Sudah Diambil
                 const sisa = totalModal - totalDiambil;
                 document.getElementById('stat-profit').innerText = formatRp(sisa);
             }
