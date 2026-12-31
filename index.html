@@ -98,11 +98,11 @@
                 <p id="stat-jual" class="text-lg font-bold text-blue-600 mt-1">Rp 0</p>
             </div>
             <div class="bg-white p-4 rounded-xl shadow border-l-4 border-gold">
-                <p class="text-xs text-slate-500 font-medium">Total Diambil Supplier</p>
+                <p class="text-xs text-slate-500 font-medium">Sudah Dibayar Kantin</p>
                 <p id="stat-diambil" class="text-lg font-bold text-amber-600 mt-1">Rp 0</p>
             </div>
             <div class="bg-white p-4 rounded-xl shadow border-l-4 border-emerald-500">
-                <p id="label-profit" class="text-xs text-slate-500 font-medium">Potensi Untung Kantin</p>
+                <p id="label-profit" class="text-xs text-slate-500 font-medium">Untung Kantin (10%)</p>
                 <p id="stat-profit" class="text-lg font-bold text-emerald-600 mt-1">Rp 0</p>
             </div>
         </div>
@@ -134,26 +134,37 @@
                             <input type="number" id="in-jual" required min="0" class="w-full border rounded px-3 py-2 text-sm" placeholder="2500">
                         </div>
                     </div>
-                    <button type="submit" class="w-full bg-navy text-gold font-bold py-2 rounded text-sm hover:bg-slate-800 transition">Simpan Barang Masuk</button>
+                    <p class="text-[11px] text-slate-500 bg-slate-50 border rounded p-2">
+                        Barang yang disimpan otomatis muncul di daftar <b>Input Hasil Penjualan</b>. Keuntungan kantin dikunci <b>10% dari Harga Jual</b>.
+                    </p>
+                    <button type="submit" class="w-full bg-navy text-gold font-bold py-2.5 rounded text-sm hover:bg-slate-800 transition">Simpan Barang Masuk</button>
                 </form>
             </div>
 
-            <!-- Form Pengambilan Hasil + Kirim WA -->
+            <!-- Form Input Hasil Penjualan & Rekap WA -->
             <div class="bg-white p-5 rounded-xl shadow flex flex-col justify-between">
                 <div>
                     <h3 class="font-bold text-amber-700 border-b pb-2 mb-4 flex items-center gap-2">
                         <span class="w-2 h-5 bg-gold rounded-sm inline-block"></span>
-                        Input Ambil Hasil Penjualan & Rekap WA
+                        Input Hasil Penjualan & Rekap WA
                     </h3>
                     <form id="form-ambil" onsubmit="tambahPengambilan(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Pilih Barang Titipan (Otomatis dari Barang Masuk)</label>
+                            <select id="out-barang" onchange="onSelectBarang()" required class="w-full border rounded px-3 py-2 text-sm bg-white">
+                                <option value="">-- Pilih Barang --</option>
+                            </select>
+                            <p id="out-barang-info" class="text-[11px] text-slate-500 mt-1 hidden"></p>
+                        </div>
+
                         <div class="grid grid-cols-2 gap-2">
                             <div>
-                                <label class="block text-xs font-semibold mb-1">Nominal (Rp)</label>
-                                <input type="number" id="out-uang" oninput="updateRingkasanForm()" required min="1" class="w-full border rounded px-3 py-2 text-sm" placeholder="Contoh: 899000">
+                                <label class="block text-xs font-semibold mb-1">Terjual (Pcs)</label>
+                                <input type="number" id="out-terjual" oninput="updateRingkasanForm()" required min="0" value="0" class="w-full border rounded px-3 py-2 text-sm">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold mb-1">Potongan Kantin (%)</label>
-                                <input type="number" id="out-potongan" oninput="updateRingkasanForm()" min="0" max="100" value="0" class="w-full border rounded px-3 py-2 text-sm" placeholder="0 atau 10">
+                                <label class="block text-xs font-semibold mb-1">Tidak Laku / Rusak (Pcs)</label>
+                                <input type="number" id="out-retur" oninput="updateRingkasanForm()" required min="0" value="0" class="w-full border rounded px-3 py-2 text-sm">
                             </div>
                         </div>
 
@@ -163,19 +174,14 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold mb-1">Note / Retur (Opsional)</label>
-                            <input type="text" id="out-ket" class="w-full border rounded px-3 py-2 text-sm" placeholder="Contoh: 16 pcs kacang blm laku, 1 bks plastik robek">
+                            <label class="block text-xs font-semibold mb-1">Note / Keterangan (Opsional)</label>
+                            <input type="text" id="out-ket" class="w-full border rounded px-3 py-2 text-sm" placeholder="Contoh: 2 pcs plastik robek / sisa diambil">
                         </div>
 
-                        <div>
-                            <label class="block text-xs font-semibold mb-1">Apa Saja yang Laku Terjual</label>
-                            <textarea id="out-laku" rows="3" class="w-full border rounded px-3 py-2 text-sm" placeholder="1. Es 1k 90bh = 90k&#10;2. Jablay 5k 23 pack = 115k&#10;3. Kacang 5k 44 pack = 220k"></textarea>
-                        </div>
-
-                        <!-- Ringkasan di paling bawah dekat tombol WA -->
+                        <!-- Ringkasan di paling bawah dekat tombol WA (10% tetap) -->
                         <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 grid grid-cols-2 gap-2 text-xs">
                             <div>
-                                <span class="text-slate-500 block">Keuntungan Kantin</span>
+                                <span class="text-slate-500 block">Keuntungan Kantin (10% Tetap)</span>
                                 <span id="form-untung-kantin" class="font-bold text-emerald-600 text-sm">Rp 0</span>
                             </div>
                             <div class="text-right">
@@ -185,15 +191,15 @@
                         </div>
 
                         <div class="grid grid-cols-2 gap-2 pt-1">
-                            <button type="submit" class="bg-gold text-navy font-bold py-2 rounded text-sm hover:bg-amber-500 transition">Simpan Pengambilan</button>
-                            <button type="button" onclick="kirimWAForm()" class="bg-emerald-600 text-white font-bold py-2 rounded text-sm hover:bg-emerald-700 transition">Kirim WA (085161999315)</button>
+                            <button type="submit" class="bg-gold text-navy font-bold py-2.5 rounded text-sm hover:bg-amber-500 transition">Simpan Hasil</button>
+                            <button type="button" onclick="kirimWAForm()" class="bg-emerald-600 text-white font-bold py-2.5 rounded text-sm hover:bg-emerald-700 transition">Kirim WA (085161999315)</button>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
 
-        <!-- Tabel Rekap Per Supplier -->
+        <!-- Tabel Rekap Per Supplier (Admin) -->
         <div id="admin-rekap-section" class="hidden bg-white p-4 rounded-xl shadow mb-6 overflow-hidden">
             <h3 class="font-bold text-navy mb-3 text-sm border-b pb-2">Rekap Saldo & Utang per Supplier</h3>
             <div class="overflow-x-auto">
@@ -203,9 +209,8 @@
                             <th class="p-2.5">Nama Supplier</th>
                             <th class="p-2.5 text-right">Total Modal</th>
                             <th class="p-2.5 text-right">Est. Jual</th>
-                            <th class="p-2.5 text-right">Sudah Diambil</th>
-                            <th class="p-2.5 text-right">Sisa Hak Supplier</th>
-                            <th class="p-2.5 text-right">Untung Kantin</th>
+                            <th class="p-2.5 text-right">Sudah Dibayar</th>
+                            <th class="p-2.5 text-right">Untung Kantin (10%)</th>
                         </tr>
                     </thead>
                     <tbody id="tabel-rekap" class="divide-y"></tbody>
@@ -224,8 +229,8 @@
                             <tr>
                                 <th class="p-2">Tgl</th>
                                 <th class="p-2">Barang</th>
-                                <th class="p-2 text-center">Qty</th>
-                                <th class="p-2 text-right">Modal</th>
+                                <th class="p-2 text-center">Masuk</th>
+                                <th class="p-2 text-center">Sisa</th>
                                 <th class="p-2 text-right">Jual</th>
                             </tr>
                         </thead>
@@ -234,16 +239,16 @@
                 </div>
             </div>
 
-            <!-- Riwayat Pengambilan Dana -->
+            <!-- Riwayat Hasil Penjualan -->
             <div class="bg-white p-4 rounded-xl shadow overflow-hidden">
-                <h3 class="font-bold text-amber-700 mb-3 text-sm">Riwayat Ambil Hasil Penjualan</h3>
+                <h3 class="font-bold text-amber-700 mb-3 text-sm">Riwayat Hasil Penjualan / Ambil Dana</h3>
                 <div class="overflow-x-auto">
                     <table class="w-full text-xs text-left">
                         <thead class="bg-slate-100 text-slate-600">
                             <tr>
                                 <th class="p-2">Tgl</th>
-                                <th class="p-2">Tujuan & Laku</th>
-                                <th class="p-2 text-right">Nominal</th>
+                                <th class="p-2">Barang & Rincian</th>
+                                <th class="p-2 text-right">Dibayar</th>
                                 <th class="p-2 text-center">WA</th>
                             </tr>
                         </thead>
@@ -260,6 +265,7 @@
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         const WA_TARGET = '6285161999315';
+        const PERSEN_KANTIN = 10; // Tetap 10% dari harga jual, tidak bisa diubah
 
         let isRegister = false;
         let currentUser = null;
@@ -270,9 +276,7 @@
         let allBarang = [];
         let allAmbil = [];
 
-        let lastStats = { totalModal: 0, totalJual: 0, totalDiambil: 0 };
-
-        const formatRp = (angka) => 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+        const formatRp = (angka) => 'Rp ' + Math.round(Number(angka || 0)).toLocaleString('id-ID');
         const formatTgl = (iso) => new Date(iso).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
 
         function getNamaAkun(profile, user) {
@@ -282,39 +286,95 @@
             return user?.email || 'Supplier';
         }
 
-        function updateRingkasanForm() {
-            const nominal = Number(document.getElementById('out-uang').value || 0);
-            const potongan = Number(document.getElementById('out-potongan').value || 0);
-            const untungPotongan = nominal * (potongan / 100);
-            const totalBayar = nominal - untungPotongan;
+        function getSisaStok(barangId) {
+            const b = allBarang.find(x => x.id === barangId);
+            if (!b) return 0;
+            const terpakai = allAmbil
+                .filter(a => Number(a.barang_masuk_id) === Number(barangId))
+                .reduce((sum, a) => sum + Number(a.qty_terjual || 0) + Number(a.qty_retur || 0), 0);
+            return Math.max(0, Number(b.jumlah) - terpakai);
+        }
+
+        function populateDropdownBarang() {
+            const select = document.getElementById('out-barang');
+            const prevVal = select.value;
+            select.innerHTML = '<option value="">-- Pilih Barang Titipan --</option>';
 
             const isAdmin = currentProfile?.role === 'admin';
             const filterId = isAdmin ? (document.getElementById('filter-supplier')?.value || 'all') : currentUser?.id;
-            const selisihKantin = Math.max(0, lastStats.totalJual - lastStats.totalModal);
-            const keuntunganKantin = (isAdmin && filterId === 'all') ? (selisihKantin + untungPotongan) : untungPotongan;
 
-            document.getElementById('form-untung-kantin').innerText = formatRp(keuntunganKantin);
+            const daftar = allBarang.filter(b => {
+                if (isAdmin && filterId === 'all') return true;
+                return b.supplier_id === filterId;
+            });
+
+            daftar.forEach(b => {
+                const sisa = getSisaStok(b.id);
+                const tgl = formatTgl(b.tanggal);
+                const namaSup = b.profiles?.nama_lengkap || '';
+                const labelSup = (isAdmin && filterId === 'all' && namaSup) ? ` - ${namaSup}` : '';
+                select.innerHTML += `<option value="${b.id}">${b.nama_barang} (${tgl}${labelSup}) | Sisa: ${sisa} pcs | Jual: ${formatRp(b.harga_jual_kantin)}</option>`;
+            });
+
+            if (prevVal && Array.from(select.options).some(o => o.value === prevVal)) {
+                select.value = prevVal;
+            }
+            onSelectBarang();
+        }
+
+        function onSelectBarang() {
+            const id = Number(document.getElementById('out-barang').value);
+            const infoEl = document.getElementById('out-barang-info');
+            const b = allBarang.find(x => x.id === id);
+
+            if (!b) {
+                infoEl.classList.add('hidden');
+                updateRingkasanForm();
+                return;
+            }
+
+            const sisa = getSisaStok(b.id);
+            infoEl.innerText = `Tgl Masuk: ${formatTgl(b.tanggal)} | Stok Awal: ${b.jumlah} pcs | Sisa: ${sisa} pcs | Harga Jual: ${formatRp(b.harga_jual_kantin)}/pcs`;
+            infoEl.classList.remove('hidden');
+            updateRingkasanForm();
+        }
+
+        function hitungForm() {
+            const barangId = Number(document.getElementById('out-barang').value);
+            const b = allBarang.find(x => x.id === barangId);
+            const terjual = Math.max(0, Number(document.getElementById('out-terjual').value || 0));
+            const retur = Math.max(0, Number(document.getElementById('out-retur').value || 0));
+
+            if (!b) {
+                return { b: null, terjual, retur, omzet: 0, untungKantin: 0, totalBayar: 0 };
+            }
+
+            const hargaJual = Number(b.harga_jual_kantin || 0);
+            const omzet = terjual * hargaJual;
+            const untungKantin = Math.round(omzet * (PERSEN_KANTIN / 100));
+            const totalBayar = omzet - untungKantin;
+            return { b, terjual, retur, omzet, untungKantin, totalBayar };
+        }
+
+        function updateRingkasanForm() {
+            const { untungKantin, totalBayar } = hitungForm();
+            document.getElementById('form-untung-kantin').innerText = formatRp(untungKantin);
             document.getElementById('form-total-bayar').innerText = formatRp(totalBayar);
         }
 
-        function buildWAText({ nama, tanggal, nominal, potonganPersen, nominalBersih, keuntunganKantin, tujuan, laku, note }) {
+        function buildWAText({ nama, tanggal, namaBarang, hargaJual, terjual, retur, omzet, untungKantin, totalBayar, tujuan, note }) {
             const lines = [
                 `Punya ${nama || 'Supplier'}`,
                 `Tanggal: ${tanggal}`,
-                ''
+                '',
+                `Barang: ${namaBarang || '-'}`,
+                `Terjual: ${terjual} pcs x ${formatRp(hargaJual)} = ${formatRp(omzet)}`,
+                `Tidak Laku / Rusak: ${retur} pcs`,
+                '',
+                `Keuntungan Kantin (10%) = ${formatRp(untungKantin)}`,
+                `Total Harus Dibayar Kantin = ${formatRp(totalBayar)}`,
+                `Dikirim ke: ${tujuan || '-'}`
             ];
-            if (laku && laku.trim()) {
-                lines.push(laku.trim());
-                lines.push('');
-            }
-            if (potonganPersen > 0) {
-                lines.push(`Total = ${Number(nominal).toLocaleString('id-ID')} - ${potonganPersen}% = ${Number(nominalBersih).toLocaleString('id-ID')}`);
-            } else {
-                lines.push(`Total = ${Number(nominal).toLocaleString('id-ID')}`);
-            }
-            lines.push(`Keuntungan Kantin = ${Number(keuntunganKantin || 0).toLocaleString('id-ID')}`);
-            lines.push(`Total Harus Dibayar Kantin = ${Number(nominalBersih).toLocaleString('id-ID')}`);
-            lines.push(`Dikirim ke: ${tujuan || '-'}`);
             if (note && note.trim()) {
                 lines.push('');
                 lines.push('Note:');
@@ -324,33 +384,26 @@
         }
 
         function bukaWA(teks) {
-            const url = `https://wa.me/${WA_TARGET}?text=${encodeURIComponent(teks)}`;
-            window.open(url, '_blank');
+            window.open(`https://wa.me/${WA_TARGET}?text=${encodeURIComponent(teks)}`, '_blank');
         }
 
         function kirimWAForm() {
-            const nominal = Number(document.getElementById('out-uang').value || 0);
+            const { b, terjual, retur, omzet, untungKantin, totalBayar } = hitungForm();
+            if (!b) return alert('Pilih barang titipan terlebih dahulu.');
             const tujuan = document.getElementById('out-tujuan').value;
-            const potongan = Number(document.getElementById('out-potongan').value || 0);
             const note = document.getElementById('out-ket').value;
-            const laku = document.getElementById('out-laku').value;
-            const untungPotongan = nominal * (potongan / 100);
-            const bersih = nominal - untungPotongan;
-
-            const isAdmin = currentProfile?.role === 'admin';
-            const filterId = isAdmin ? (document.getElementById('filter-supplier')?.value || 'all') : currentUser?.id;
-            const selisihKantin = Math.max(0, lastStats.totalJual - lastStats.totalModal);
-            const keuntunganKantin = (isAdmin && filterId === 'all') ? (selisihKantin + untungPotongan) : untungPotongan;
 
             const teks = buildWAText({
-                nama: getNamaAkun(currentProfile, currentUser),
+                nama: b.profiles?.nama_lengkap || getNamaAkun(currentProfile, currentUser),
                 tanggal: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
-                nominal,
-                potonganPersen: potongan,
-                nominalBersih: bersih,
-                keuntunganKantin,
+                namaBarang: `${b.nama_barang} (${formatTgl(b.tanggal)})`,
+                hargaJual: b.harga_jual_kantin,
+                terjual,
+                retur,
+                omzet,
+                untungKantin,
+                totalBayar,
                 tujuan,
-                laku,
                 note
             });
             bukaWA(teks);
@@ -359,20 +412,22 @@
         function kirimWARiwayat(id) {
             const a = allAmbil.find(item => item.id === id);
             if (!a) return;
-            const nominal = Number(a.jumlah_uang || 0);
-            const potongan = Number(a.potongan_persen || 0);
-            const untungPotongan = nominal * (potongan / 100);
-            const bersih = a.nominal_bersih != null ? Number(a.nominal_bersih) : (nominal - untungPotongan);
+            const b = allBarang.find(x => Number(x.id) === Number(a.barang_masuk_id));
+            const omzet = Number(a.jumlah_uang || 0);
+            const untung = a.untung_kantin != null ? Number(a.untung_kantin) : Math.round(omzet * (PERSEN_KANTIN / 100));
+            const bersih = a.nominal_bersih != null ? Number(a.nominal_bersih) : (omzet - untung);
 
             const teks = buildWAText({
                 nama: a.profiles?.nama_lengkap || getNamaAkun(currentProfile, currentUser),
                 tanggal: new Date(a.tanggal).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
-                nominal,
-                potonganPersen: potongan,
-                nominalBersih: bersih,
-                keuntunganKantin: untungPotongan,
+                namaBarang: b ? `${b.nama_barang} (${formatTgl(b.tanggal)})` : (a.rincian_terjual || '-'),
+                hargaJual: b ? b.harga_jual_kantin : 0,
+                terjual: Number(a.qty_terjual || 0),
+                retur: Number(a.qty_retur || 0),
+                omzet,
+                untungKantin: untung,
+                totalBayar: bersih,
                 tujuan: a.tujuan_kirim || '-',
-                laku: a.rincian_terjual || '',
                 note: a.keterangan || ''
             });
             bukaWA(teks);
@@ -550,13 +605,14 @@
             const barangFiltered = filterId === 'all' ? allBarang : allBarang.filter(b => b.supplier_id === filterId);
             const ambilFiltered = filterId === 'all' ? allAmbil : allAmbil.filter(a => a.supplier_id === filterId);
 
-            let totalModal = 0, totalJual = 0, totalDiambil = 0;
+            let totalModal = 0, totalJual = 0, totalDiambil = 0, totalUntungKantin = 0;
 
             const tbBarang = document.getElementById('tabel-barang');
             tbBarang.innerHTML = '';
             barangFiltered.forEach(b => {
                 totalModal += Number(b.jumlah) * Number(b.harga_modal_supplier);
                 totalJual += Number(b.jumlah) * Number(b.harga_jual_kantin);
+                const sisa = getSisaStok(b.id);
                 const namaSup = b.profiles?.nama_lengkap || (b.supplier_id === currentUser.id ? getNamaAkun(currentProfile, currentUser) : '-');
                 tbBarang.innerHTML += `
                     <tr>
@@ -566,7 +622,7 @@
                             ${isAdmin && filterId === 'all' ? `<div class="text-[10px] text-slate-400">${namaSup}</div>` : ''}
                         </td>
                         <td class="p-2 text-center">${b.jumlah}</td>
-                        <td class="p-2 text-right">${formatRp(b.harga_modal_supplier)}</td>
+                        <td class="p-2 text-center font-semibold ${sisa > 0 ? 'text-blue-600' : 'text-slate-400'}">${sisa}</td>
                         <td class="p-2 text-right">${formatRp(b.harga_jual_kantin)}</td>
                     </tr>`;
             });
@@ -574,22 +630,28 @@
             const tbAmbil = document.getElementById('tabel-ambil');
             tbAmbil.innerHTML = '';
             ambilFiltered.forEach(a => {
-                const nominal = Number(a.jumlah_uang || 0);
-                const bersih = a.nominal_bersih != null ? Number(a.nominal_bersih) : nominal;
+                const omzet = Number(a.jumlah_uang || 0);
+                const untung = a.untung_kantin != null ? Number(a.untung_kantin) : Math.round(omzet * (PERSEN_KANTIN / 100));
+                const bersih = a.nominal_bersih != null ? Number(a.nominal_bersih) : (omzet - untung);
                 totalDiambil += bersih;
+                totalUntungKantin += untung;
+
                 const namaSup = a.profiles?.nama_lengkap || (a.supplier_id === currentUser.id ? getNamaAkun(currentProfile, currentUser) : '-');
+                const b = allBarang.find(x => Number(x.id) === Number(a.barang_masuk_id));
+                const judulBarang = b ? `${b.nama_barang} (${formatTgl(b.tanggal)})` : (a.rincian_terjual || '-');
+
                 tbAmbil.innerHTML += `
                     <tr>
                         <td class="p-2 whitespace-nowrap">${formatTgl(a.tanggal)}</td>
                         <td class="p-2">
-                            ${isAdmin && filterId === 'all' ? `<div class="font-semibold">${namaSup}</div>` : ''}
-                            <div class="text-[11px] font-semibold text-navy">Ke: ${a.tujuan_kirim || '-'}</div>
-                            ${a.rincian_terjual ? `<div class="text-[10px] text-slate-600 whitespace-pre-line mt-0.5">${a.rincian_terjual}</div>` : ''}
+                            ${isAdmin && filterId === 'all' ? `<div class="font-semibold text-navy">${namaSup}</div>` : ''}
+                            <div class="font-medium text-slate-800">${judulBarang}</div>
+                            <div class="text-[10px] text-slate-600">Laku: <b>${a.qty_terjual || 0}</b> | Retur/Rusak: <b>${a.qty_retur || 0}</b> | Ke: ${a.tujuan_kirim || '-'}</div>
                             ${a.keterangan ? `<div class="text-[10px] text-slate-400">Note: ${a.keterangan}</div>` : ''}
                         </td>
                         <td class="p-2 text-right font-bold text-amber-700 whitespace-nowrap">
                             ${formatRp(bersih)}
-                            ${Number(a.potongan_persen || 0) > 0 ? `<div class="text-[10px] text-slate-400">(-${a.potongan_persen}%)</div>` : ''}
+                            <div class="text-[10px] text-emerald-600">Untung: ${formatRp(untung)}</div>
                         </td>
                         <td class="p-2 text-center whitespace-nowrap">
                             <button onclick="kirimWARiwayat(${a.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] px-2 py-1 rounded font-semibold">WA</button>
@@ -597,44 +659,44 @@
                     </tr>`;
             });
 
-            lastStats = { totalModal, totalJual, totalDiambil };
+            populateDropdownBarang();
 
             const rekapSection = document.getElementById('admin-rekap-section');
             if (isAdmin && filterId === 'all') {
                 rekapSection.classList.remove('hidden');
                 const mapSupplier = {};
                 allProfiles.forEach(p => {
-                    mapSupplier[p.id] = { nama: p.id === currentUser.id ? `${p.nama_lengkap} (Saya)` : p.nama_lengkap, modal: 0, jual: 0, diambil: 0 };
+                    mapSupplier[p.id] = { nama: p.id === currentUser.id ? `${p.nama_lengkap} (Saya)` : p.nama_lengkap, modal: 0, jual: 0, diambil: 0, untung: 0 };
                 });
                 allBarang.forEach(b => {
                     if (!mapSupplier[b.supplier_id]) {
-                        mapSupplier[b.supplier_id] = { nama: b.profiles?.nama_lengkap || 'Supplier', modal: 0, jual: 0, diambil: 0 };
+                        mapSupplier[b.supplier_id] = { nama: b.profiles?.nama_lengkap || 'Supplier', modal: 0, jual: 0, diambil: 0, untung: 0 };
                     }
                     mapSupplier[b.supplier_id].modal += Number(b.jumlah) * Number(b.harga_modal_supplier);
                     mapSupplier[b.supplier_id].jual += Number(b.jumlah) * Number(b.harga_jual_kantin);
                 });
                 allAmbil.forEach(a => {
                     if (!mapSupplier[a.supplier_id]) {
-                        mapSupplier[a.supplier_id] = { nama: a.profiles?.nama_lengkap || 'Supplier', modal: 0, jual: 0, diambil: 0 };
+                        mapSupplier[a.supplier_id] = { nama: a.profiles?.nama_lengkap || 'Supplier', modal: 0, jual: 0, diambil: 0, untung: 0 };
                     }
-                    const bersih = a.nominal_bersih != null ? Number(a.nominal_bersih) : Number(a.jumlah_uang || 0);
+                    const omzet = Number(a.jumlah_uang || 0);
+                    const untung = a.untung_kantin != null ? Number(a.untung_kantin) : Math.round(omzet * (PERSEN_KANTIN / 100));
+                    const bersih = a.nominal_bersih != null ? Number(a.nominal_bersih) : (omzet - untung);
                     mapSupplier[a.supplier_id].diambil += bersih;
+                    mapSupplier[a.supplier_id].untung += untung;
                 });
 
                 const tbRekap = document.getElementById('tabel-rekap');
                 tbRekap.innerHTML = '';
                 Object.values(mapSupplier).forEach(s => {
                     if (s.modal === 0 && s.diambil === 0) return;
-                    const sisa = s.modal - s.diambil;
-                    const untung = s.jual - s.modal;
                     tbRekap.innerHTML += `
                         <tr>
                             <td class="p-2.5 font-semibold">${s.nama}</td>
                             <td class="p-2.5 text-right">${formatRp(s.modal)}</td>
                             <td class="p-2.5 text-right">${formatRp(s.jual)}</td>
-                            <td class="p-2.5 text-right text-amber-700">${formatRp(s.diambil)}</td>
-                            <td class="p-2.5 text-right font-bold text-navy">${formatRp(sisa)}</td>
-                            <td class="p-2.5 text-right font-bold text-emerald-600">${formatRp(untung)}</td>
+                            <td class="p-2.5 text-right text-amber-700 font-bold">${formatRp(s.diambil)}</td>
+                            <td class="p-2.5 text-right font-bold text-emerald-600">${formatRp(s.untung)}</td>
                         </tr>`;
                 });
             } else {
@@ -646,21 +708,19 @@
             document.getElementById('stat-diambil').innerText = formatRp(totalDiambil);
 
             if (isViewingMine) {
-                document.getElementById('label-profit').innerText = 'Sisa Hak Belum Diambil';
-                document.getElementById('stat-profit').innerText = formatRp(totalModal - totalDiambil);
+                document.getElementById('label-profit').innerText = 'Hak Saya (90% Laku)';
+                document.getElementById('stat-profit').innerText = formatRp(totalDiambil);
             } else {
-                document.getElementById('label-profit').innerText = 'Potensi Untung Kantin';
-                document.getElementById('stat-profit').innerText = formatRp(totalJual - totalModal);
+                document.getElementById('label-profit').innerText = 'Untung Kantin (10% Tetap)';
+                document.getElementById('stat-profit').innerText = formatRp(totalUntungKantin);
             }
-
-            updateRingkasanForm();
         }
 
         async function tambahBarang(e) {
             e.preventDefault();
             const payload = {
                 supplier_id: currentUser.id,
-                nama_barang: document.getElementById('in-nama').value,
+                nama_barang: document.getElementById('in-nama').value.trim(),
                 jumlah: Number(document.getElementById('in-qty').value),
                 harga_modal_supplier: Number(document.getElementById('in-modal').value),
                 harga_jual_kantin: Number(document.getElementById('in-jual').value)
@@ -675,20 +735,29 @@
 
         async function tambahPengambilan(e) {
             e.preventDefault();
-            const nominal = Number(document.getElementById('out-uang').value);
-            const tujuan = document.getElementById('out-tujuan').value;
-            const potongan = Number(document.getElementById('out-potongan').value || 0);
-            const note = document.getElementById('out-ket').value;
-            const laku = document.getElementById('out-laku').value;
-            const bersih = nominal - (nominal * potongan / 100);
+            const { b, terjual, retur, omzet, untungKantin, totalBayar } = hitungForm();
+            if (!b) return alert('Pilih barang titipan terlebih dahulu.');
+
+            const sisa = getSisaStok(b.id);
+            if (terjual + retur > sisa) {
+                return alert(`Jumlah terjual + tidak laku/rusak (${terjual + retur}) melebihi sisa stok (${sisa} pcs).`);
+            }
+
+            const tujuan = document.getElementById('out-tujuan').value.trim();
+            const note = document.getElementById('out-ket').value.trim();
 
             const payload = {
-                supplier_id: currentUser.id,
-                jumlah_uang: nominal,
+                supplier_id: b.supplier_id,
+                barang_masuk_id: b.id,
+                tanggal_ambil: new Date().toISOString().slice(0, 10),
+                qty_terjual: terjual,
+                qty_retur: retur,
+                jumlah_uang: omzet,
+                potongan_persen: PERSEN_KANTIN,
+                untung_kantin: untungKantin,
+                nominal_bersih: totalBayar,
                 tujuan_kirim: tujuan,
-                potongan_persen: potongan,
-                nominal_bersih: bersih,
-                rincian_terjual: laku,
+                rincian_terjual: `${b.nama_barang} (${formatTgl(b.tanggal)}) - Laku: ${terjual}, Retur/Rusak: ${retur}`,
                 keterangan: note
             };
 
@@ -696,7 +765,6 @@
             if (error) return alert('Gagal menyimpan: ' + error.message);
 
             e.target.reset();
-            document.getElementById('out-potongan').value = 0;
             updateRingkasanForm();
             loadData();
         }
