@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kantin Al Bashiroh - Sistem Konsinyasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: '#0f172a',
+                        gold: '#d4af37',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
+
+    <!-- Navbar -->
+    <nav id="navbar" class="hidden bg-navy text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div>
+                <h1 class="text-lg font-bold text-gold tracking-wide">Kantin Al Bashiroh</h1>
+                <p id="user-info" class="text-xs text-slate-300"></p>
+            </div>
+            <button onclick="logout()" class="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Keluar</button>
+        </div>
+    </nav>
+
+    <!-- Halaman Login / Register -->
+    <div id="auth-section" class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-xl shadow-lg w-full max-w-md overflow-hidden border-t-4 border-gold">
+            <div class="bg-navy p-6 text-center text-white">
+                <h2 class="text-2xl font-bold text-gold">Kantin Al Bashiroh</h2>
+                <p class="text-sm text-slate-300 mt-1">Sistem Barang Masuk & Hasil Penjualan</p>
+            </div>
+            <div class="p-6">
+                <div id="auth-alert" class="hidden mb-4 p-3 rounded text-sm"></div>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-1">Email</label>
+                    <input type="email" id="auth-email" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy" placeholder="contoh@email.com">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-1">Password</label>
+                    <input type="password" id="auth-password" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy" placeholder="Minimal 6 karakter">
+                </div>
+                <div id="name-field" class="mb-4 hidden">
+                    <label class="block text-sm font-medium mb-1">Nama Lengkap / Nama Usaha</label>
+                    <input type="text" id="auth-name" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy" placeholder="Misal: Kue Bu Siti">
+                </div>
+
+                <button id="btn-auth-action" onclick="handleLogin()" class="w-full bg-navy hover:bg-slate-800 text-gold font-bold py-2.5 rounded-lg transition">Masuk</button>
+                
+                <p class="text-center text-sm mt-4 text-slate-600">
+                    <span id="auth-toggle-text">Belum punya akun supplier?</span>
+                    <button onclick="toggleAuthMode()" id="auth-toggle-btn" class="text-navy font-bold underline">Daftar</button>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Utama -->
+    <div id="dashboard-section" class="hidden max-w-5xl mx-auto p-4 pb-20">
+        
+        <!-- Ringkasan Statistik (Untung/Rugi) -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+            <div class="bg-white p-4 rounded-xl shadow border-l-4 border-navy">
+                <p class="text-xs text-slate-500 font-medium">Total Nilai Titipan</p>
+                <p id="stat-modal" class="text-lg font-bold text-navy mt-1">Rp 0</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow border-l-4 border-blue-500">
+                <p class="text-xs text-slate-500 font-medium">Est. Nilai Jual</p>
+                <p id="stat-jual" class="text-lg font-bold text-blue-600 mt-1">Rp 0</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow border-l-4 border-gold">
+                <p class="text-xs text-slate-500 font-medium">Total Diambil Supplier</p>
+                <p id="stat-diambil" class="text-lg font-bold text-amber-600 mt-1">Rp 0</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow border-l-4 border-emerald-500">
+                <p id="label-profit" class="text-xs text-slate-500 font-medium">Potensi Untung Kantin</p>
+                <p id="stat-profit" class="text-lg font-bold text-emerald-600 mt-1">Rp 0</p>
+            </div>
+        </div>
+
+        <!-- Form Input -->
+        <div class="grid md:grid-cols-2 gap-4 mb-6">
+            <!-- Form Barang Masuk -->
+            <div class="bg-white p-5 rounded-xl shadow">
+                <h3 class="font-bold text-navy border-b pb-2 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-5 bg-navy rounded-sm inline-block"></span>
+                    Input Barang Masuk (Titip)
+                </h3>
+                <form onsubmit="tambahBarang(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Nama Barang</label>
+                        <input type="text" id="in-nama" required class="w-full border rounded px-3 py-2 text-sm" placeholder="Contoh: Risoles Mayo">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Jumlah (Pcs)</label>
+                            <input type="number" id="in-qty" required min="1" class="w-full border rounded px-3 py-2 text-sm" placeholder="20">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Harga Modal/Pcs</label>
+                            <input type="number" id="in-modal" required min="0" class="w-full border rounded px-3 py-2 text-sm" placeholder="2000">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Harga Jual/Pcs</label>
+                            <input type="number" id="in-jual" required min="0" class="w-full border rounded px-3 py-2 text-sm" placeholder="2500">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-navy text-gold font-bold py-2 rounded text-sm hover:bg-slate-800 transition">Simpan Barang Masuk</button>
+                </form>
+            </div>
+
+            <!-- Form Pengambilan Hasil -->
+            <div class="bg-white p-5 rounded-xl shadow">
+                <h3 class="font-bold text-amber-700 border-b pb-2 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-5 bg-gold rounded-sm inline-block"></span>
+                    Input Ambil Hasil Penjualan
+                </h3>
+                <form onsubmit="tambahPengambilan(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Nominal Diambil (Rp)</label>
+                        <input type="number" id="out-uang" required min="1" class="w-full border rounded px-3 py-2 text-sm" placeholder="Contoh: 40000">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Keterangan (Opsional)</label>
+                        <input type="text" id="out-ket" class="w-full border rounded px-3 py-2 text-sm" placeholder="Misal: Hasil jualan kemarin laku 20 pcs">
+                    </div>
+                    <button type="submit" class="w-full bg-gold text-navy font-bold py-2 rounded text-sm hover:bg-amber-500 transition">Simpan Pengambilan Dana</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tabel Riwayat -->
+        <div class="grid md:grid-cols-2 gap-4">
+            <!-- Riwayat Barang Masuk -->
+            <div class="bg-white p-4 rounded-xl shadow overflow-hidden">
+                <h3 class="font-bold text-navy mb-3 text-sm">Riwayat Barang Masuk</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-slate-100 text-slate-600">
+                            <tr>
+                                <th class="p-2">Tgl</th>
+                                <th class="p-2">Barang</th>
+                                <th class="p-2">Qty</th>
+                                <th class="p-2">Modal</th>
+                                <th class="p-2">Jual</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-barang" class="divide-y"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Riwayat Pengambilan Dana -->
+            <div class="bg-white p-4 rounded-xl shadow overflow-hidden">
+                <h3 class="font-bold text-amber-700 mb-3 text-sm">Riwayat Ambil Hasil Penjualan</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-slate-100 text-slate-600">
+                            <tr>
+                                <th class="p-2">Tgl</th>
+                                <th class="p-2">Supplier / Ket</th>
+                                <th class="p-2 text-right">Nominal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-ambil" class="divide-y"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // GANTI DENGAN KUNCI SUPABASE ANDA
+        const SUPABASE_URL = 'https://URL_PROYEK_ANDA.supabase.co';
+        const SUPABASE_ANON_KEY = 'KEY_ANON_ANDA';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let isRegister = false;
+        let currentUser = null;
+        let currentProfile = null;
+
+        const formatRp = (angka) => 'Rp ' + Number(angka).toLocaleString('id-ID');
+        const formatTgl = (iso) => new Date(iso).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+
+        function toggleAuthMode() {
+            isRegister = !isRegister;
+            document.getElementById('name-field').classList.toggle('hidden', !isRegister);
+            document.getElementById('btn-auth-action').innerText = isRegister ? 'Daftar Akun' : 'Masuk';
+            document.getElementById('btn-auth-action').setAttribute('onclick', isRegister ? 'handleRegister()' : 'handleLogin()');
+            document.getElementById('auth-toggle-text').innerText = isRegister ? 'Sudah punya akun?' : 'Belum punya akun supplier?';
+            document.getElementById('auth-toggle-btn').innerText = isRegister ? 'Masuk' : 'Daftar';
+        }
+
+        function showAlert(msg, isError = true) {
+            const el = document.getElementById('auth-alert');
+            el.innerText = msg;
+            el.className = `mb-4 p-3 rounded text-sm ${isError ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`;
+            el.classList.remove('hidden');
+        }
+
+        async function handleRegister() {
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+            const nama = document.getElementById('auth-name').value;
+
+            const { data, error } = await supabaseClient.auth.signUp({ email, password });
+            if (error) return showAlert(error.message);
+
+            if (data.user) {
+                await supabaseClient.from('profiles').insert({
+                    id: data.user.id,
+                    email: email,
+                    nama_lengkap: nama || email,
+                    role: 'supplier'
+                });
+                showAlert('Pendaftaran berhasil! Silakan login.', false);
+                toggleAuthMode();
+            }
+        }
+
+        async function handleLogin() {
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) return showAlert('Login gagal: ' + error.message);
+
+            checkUser();
+        }
+
+        async function logout() {
+            await supabaseClient.auth.signOut();
+            location.reload();
+        }
+
+        async function checkUser() {
+            const { data: { user } } = await supabaseClient.auth.getUser();
+            if (!user) return;
+
+            currentUser = user;
+            const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
+            currentProfile = profile;
+
+            document.getElementById('auth-section').classList.add('hidden');
+            document.getElementById('navbar').classList.remove('hidden');
+            document.getElementById('dashboard-section').classList.remove('hidden');
+            document.getElementById('user-info').innerText = `${profile.nama_lengkap} (${profile.role.toUpperCase()})`;
+
+            if (profile.role === 'supplier') {
+                document.getElementById('label-profit').innerText = 'Sisa Hak Belum Diambil';
+            }
+
+            loadData();
+        }
+
+        async function loadData() {
+            // Ambil Barang Masuk
+            const { data: barang } = await supabaseClient
+                .from('barang_masuk')
+                .select('*, profiles(nama_lengkap)')
+                .order('tanggal', { ascending: false });
+
+            // Ambil Pengambilan Dana
+            const { data: ambil } = await supabaseClient
+                .from('pengambilan_dana')
+                .select('*, profiles(nama_lengkap)')
+                .order('tanggal', { ascending: false });
+
+            let totalModal = 0, totalJual = 0, totalDiambil = 0;
+
+            const tbBarang = document.getElementById('tabel-barang');
+            tbBarang.innerHTML = '';
+            (barang || []).forEach(b => {
+                totalModal += b.jumlah * b.harga_modal_supplier;
+                totalJual += b.jumlah * b.harga_jual_kantin;
+                tbBarang.innerHTML += `
+                    <tr>
+                        <td class="p-2 whitespace-nowrap">${formatTgl(b.tanggal)}</td>
+                        <td class="p-2 font-medium">${b.nama_barang} ${currentProfile.role === 'admin' ? `<br><span class="text-[10px] text-slate-400">${b.profiles?.nama_lengkap || ''}</span>` : ''}</td>
+                        <td class="p-2">${b.jumlah}</td>
+                        <td class="p-2">${formatRp(b.harga_modal_supplier)}</td>
+                        <td class="p-2">${formatRp(b.harga_jual_kantin)}</td>
+                    </tr>`;
+            });
+
+            const tbAmbil = document.getElementById('tabel-ambil');
+            tbAmbil.innerHTML = '';
+            (ambil || []).forEach(a => {
+                totalDiambil += Number(a.jumlah_uang);
+                tbAmbil.innerHTML += `
+                    <tr>
+                        <td class="p-2 whitespace-nowrap">${formatTgl(a.tanggal)}</td>
+                        <td class="p-2">
+                            <span class="font-medium">${currentProfile.role === 'admin' ? (a.profiles?.nama_lengkap || '') : ''}</span>
+                            <div class="text-slate-500">${a.keterangan || '-'}</div>
+                        </td>
+                        <td class="p-2 text-right font-bold text-amber-700 whitespace-nowrap">${formatRp(a.jumlah_uang)}</td>
+                    </tr>`;
+            });
+
+            document.getElementById('stat-modal').innerText = formatRp(totalModal);
+            document.getElementById('stat-jual').innerText = formatRp(totalJual);
+            document.getElementById('stat-diambil').innerText = formatRp(totalDiambil);
+
+            if (currentProfile.role === 'admin') {
+                // Untuk Admin: Potensi Untung = Total Nilai Jual - Total Modal Supplier
+                const profit = totalJual - totalModal;
+                document.getElementById('stat-profit').innerText = formatRp(profit);
+            } else {
+                // Untuk Supplier: Sisa yang belum diambil = Total Modal - Sudah Diambil
+                const sisa = totalModal - totalDiambil;
+                document.getElementById('stat-profit').innerText = formatRp(sisa);
+            }
+        }
+
+        async function tambahBarang(e) {
+            e.preventDefault();
+            const payload = {
+                supplier_id: currentUser.id,
+                nama_barang: document.getElementById('in-nama').value,
+                jumlah: Number(document.getElementById('in-qty').value),
+                harga_modal_supplier: Number(document.getElementById('in-modal').value),
+                harga_jual_kantin: Number(document.getElementById('in-jual').value)
+            };
+
+            const { error } = await supabaseClient.from('barang_masuk').insert(payload);
+            if (error) return alert('Gagal menyimpan: ' + error.message);
+
+            e.target.reset();
+            loadData();
+        }
+
+        async function tambahPengambilan(e) {
+            e.preventDefault();
+            const payload = {
+                supplier_id: currentUser.id,
+                jumlah_uang: Number(document.getElementById('out-uang').value),
+                keterangan: document.getElementById('out-ket').value
+            };
+
+            const { error } = await supabaseClient.from('pengambilan_dana').insert(payload);
+            if (error) return alert('Gagal menyimpan: ' + error.message);
+
+            e.target.reset();
+            loadData();
+        }
+
+        checkUser();
+    </script>
+</body>
+</html>
