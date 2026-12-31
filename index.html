@@ -23,12 +23,15 @@
 
     <!-- Navbar -->
     <nav id="navbar" class="hidden bg-navy text-white shadow-md sticky top-0 z-50">
-        <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
             <div>
                 <h1 class="text-lg font-bold text-gold tracking-wide">Kantin Al Bashiroh</h1>
                 <p id="user-info" class="text-xs text-slate-300"></p>
             </div>
-            <button onclick="logout()" class="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Keluar</button>
+            <div class="flex items-center gap-2">
+                <button onclick="loadData()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Refresh</button>
+                <button onclick="logout()" class="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Keluar</button>
+            </div>
         </div>
     </nav>
 
@@ -66,8 +69,23 @@
     </div>
 
     <!-- Dashboard Utama -->
-    <div id="dashboard-section" class="hidden max-w-5xl mx-auto p-4 pb-20">
+    <div id="dashboard-section" class="hidden max-w-6xl mx-auto p-4 pb-20">
         
+        <!-- Bar Kontrol Khusus Admin (Filter & Mode Tampilan) -->
+        <div id="admin-toolbar" class="hidden bg-white p-4 rounded-xl shadow mb-5 flex flex-wrap gap-3 items-center justify-between border-l-4 border-gold">
+            <div class="flex flex-wrap gap-2 items-center">
+                <span class="text-xs font-bold text-navy mr-1">Mode Tampilan:</span>
+                <button id="btn-mode-all" onclick="setAdminMode('all')" class="text-xs px-3 py-1.5 rounded font-semibold bg-navy text-gold transition">Semua Kantin</button>
+                <button id="btn-mode-mine" onclick="setAdminMode('mine')" class="text-xs px-3 py-1.5 rounded font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">Titipan Saya Saja</button>
+            </div>
+            <div class="flex items-center gap-2">
+                <label for="filter-supplier" class="text-xs font-semibold text-slate-600">Filter Supplier:</label>
+                <select id="filter-supplier" onchange="onFilterChange()" class="border rounded px-2.5 py-1.5 text-xs min-w-[160px] bg-white">
+                    <option value="all">Semua Supplier</option>
+                </select>
+            </div>
+        </div>
+
         <!-- Ringkasan Statistik (Untung/Rugi) -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
             <div class="bg-white p-4 rounded-xl shadow border-l-4 border-navy">
@@ -88,7 +106,7 @@
             </div>
         </div>
 
-        <!-- Form Input -->
+        <!-- Form Input (Dipakai oleh Supplier maupun Admin yang ikut titip barang) -->
         <div class="grid md:grid-cols-2 gap-4 mb-6">
             <!-- Form Barang Masuk -->
             <div class="bg-white p-5 rounded-xl shadow">
@@ -139,6 +157,26 @@
             </div>
         </div>
 
+        <!-- Tabel Rekap Per Supplier (Khusus Admin saat melihat Semua Kantin) -->
+        <div id="admin-rekap-section" class="hidden bg-white p-4 rounded-xl shadow mb-6 overflow-hidden">
+            <h3 class="font-bold text-navy mb-3 text-sm border-b pb-2">Rekap Saldo & Utang per Supplier</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-navy text-gold">
+                        <tr>
+                            <th class="p-2.5">Nama Supplier</th>
+                            <th class="p-2.5 text-right">Total Modal</th>
+                            <th class="p-2.5 text-right">Est. Jual</th>
+                            <th class="p-2.5 text-right">Sudah Diambil</th>
+                            <th class="p-2.5 text-right">Sisa Hak Supplier</th>
+                            <th class="p-2.5 text-right">Untung Kantin</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabel-rekap" class="divide-y"></tbody>
+                </table>
+            </div>
+        </div>
+
         <!-- Tabel Riwayat -->
         <div class="grid md:grid-cols-2 gap-4">
             <!-- Riwayat Barang Masuk -->
@@ -150,9 +188,9 @@
                             <tr>
                                 <th class="p-2">Tgl</th>
                                 <th class="p-2">Barang</th>
-                                <th class="p-2">Qty</th>
-                                <th class="p-2">Modal</th>
-                                <th class="p-2">Jual</th>
+                                <th class="p-2 text-center">Qty</th>
+                                <th class="p-2 text-right">Modal</th>
+                                <th class="p-2 text-right">Jual</th>
                             </tr>
                         </thead>
                         <tbody id="tabel-barang" class="divide-y"></tbody>
@@ -187,8 +225,13 @@
         let isRegister = false;
         let currentUser = null;
         let currentProfile = null;
+        let adminViewMode = 'all'; // 'all' atau 'mine'
 
-        const formatRp = (angka) => 'Rp ' + Number(angka).toLocaleString('id-ID');
+        let allProfiles = [];
+        let allBarang = [];
+        let allAmbil = [];
+
+        const formatRp = (angka) => 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
         const formatTgl = (iso) => new Date(iso).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
 
         function toggleAuthMode() {
@@ -212,7 +255,11 @@
             const password = document.getElementById('auth-password').value;
             const nama = document.getElementById('auth-name').value;
 
-            const { data, error } = await supabaseClient.auth.signUp({ email, password });
+            const { data, error } = await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: { data: { nama_lengkap: nama || email } }
+            });
             if (error) return showAlert(error.message);
 
             if (data.user) {
@@ -231,7 +278,7 @@
             const email = document.getElementById('auth-email').value;
             const password = document.getElementById('auth-password').value;
 
-            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
             if (error) return showAlert('Login gagal: ' + error.message);
 
             checkUser();
@@ -242,79 +289,188 @@
             location.reload();
         }
 
+        function setAdminMode(mode) {
+            adminViewMode = mode;
+            const btnAll = document.getElementById('btn-mode-all');
+            const btnMine = document.getElementById('btn-mode-mine');
+            const select = document.getElementById('filter-supplier');
+
+            if (mode === 'all') {
+                btnAll.className = 'text-xs px-3 py-1.5 rounded font-semibold bg-navy text-gold transition';
+                btnMine.className = 'text-xs px-3 py-1.5 rounded font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition';
+                select.value = 'all';
+            } else {
+                btnMine.className = 'text-xs px-3 py-1.5 rounded font-semibold bg-navy text-gold transition';
+                btnAll.className = 'text-xs px-3 py-1.5 rounded font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition';
+                select.value = currentUser.id;
+            }
+            renderAll();
+        }
+
+        function onFilterChange() {
+            const val = document.getElementById('filter-supplier').value;
+            if (val === currentUser.id) {
+                adminViewMode = 'mine';
+            } else {
+                adminViewMode = 'all';
+            }
+            renderAll();
+        }
+
         async function checkUser() {
             const { data: { user } } = await supabaseClient.auth.getUser();
             if (!user) return;
 
             currentUser = user;
             const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
-            currentProfile = profile;
+            currentProfile = profile || { id: user.id, nama_lengkap: user.email, role: 'supplier' };
 
             document.getElementById('auth-section').classList.add('hidden');
             document.getElementById('navbar').classList.remove('hidden');
             document.getElementById('dashboard-section').classList.remove('hidden');
-            document.getElementById('user-info').innerText = `${profile.nama_lengkap} (${profile.role.toUpperCase()})`;
 
-            if (profile.role === 'supplier') {
-                document.getElementById('label-profit').innerText = 'Sisa Hak Belum Diambil';
+            const roleLabel = currentProfile.role === 'admin' ? 'ADMIN & SUPPLIER' : 'SUPPLIER';
+            document.getElementById('user-info').innerText = `${currentProfile.nama_lengkap} (${roleLabel})`;
+
+            if (currentProfile.role === 'admin') {
+                document.getElementById('admin-toolbar').classList.remove('hidden');
             }
 
             loadData();
         }
 
         async function loadData() {
-            const { data: barang } = await supabaseClient
+            const isAdmin = currentProfile.role === 'admin';
+
+            const reqBarang = supabaseClient
                 .from('barang_masuk')
                 .select('*, profiles(nama_lengkap)')
                 .order('tanggal', { ascending: false });
 
-            const { data: ambil } = await supabaseClient
+            const reqAmbil = supabaseClient
                 .from('pengambilan_dana')
                 .select('*, profiles(nama_lengkap)')
                 .order('tanggal', { ascending: false });
+
+            const promises = [reqBarang, reqAmbil];
+            if (isAdmin) {
+                promises.push(supabaseClient.from('profiles').select('*').order('nama_lengkap'));
+            }
+
+            const results = await Promise.all(promises);
+            allBarang = results[0].data || [];
+            allAmbil = results[1].data || [];
+            allProfiles = isAdmin ? (results[2].data || []) : [];
+
+            if (isAdmin) {
+                const select = document.getElementById('filter-supplier');
+                const currentVal = select.value || 'all';
+                select.innerHTML = '<option value="all">Semua Supplier</option>';
+                allProfiles.forEach(p => {
+                    const label = p.id === currentUser.id ? `${p.nama_lengkap} (Saya)` : p.nama_lengkap;
+                    select.innerHTML += `<option value="${p.id}">${label}</option>`;
+                });
+                select.value = adminViewMode === 'mine' ? currentUser.id : currentVal;
+            }
+
+            renderAll();
+        }
+
+        function renderAll() {
+            const isAdmin = currentProfile.role === 'admin';
+            const filterId = isAdmin ? document.getElementById('filter-supplier').value : currentUser.id;
+            const isViewingMine = !isAdmin || filterId === currentUser.id;
+
+            const barangFiltered = filterId === 'all' ? allBarang : allBarang.filter(b => b.supplier_id === filterId);
+            const ambilFiltered = filterId === 'all' ? allAmbil : allAmbil.filter(a => a.supplier_id === filterId);
 
             let totalModal = 0, totalJual = 0, totalDiambil = 0;
 
             const tbBarang = document.getElementById('tabel-barang');
             tbBarang.innerHTML = '';
-            (barang || []).forEach(b => {
-                totalModal += b.jumlah * b.harga_modal_supplier;
-                totalJual += b.jumlah * b.harga_jual_kantin;
+            barangFiltered.forEach(b => {
+                totalModal += Number(b.jumlah) * Number(b.harga_modal_supplier);
+                totalJual += Number(b.jumlah) * Number(b.harga_jual_kantin);
                 tbBarang.innerHTML += `
                     <tr>
                         <td class="p-2 whitespace-nowrap">${formatTgl(b.tanggal)}</td>
-                        <td class="p-2 font-medium">${b.nama_barang} ${currentProfile.role === 'admin' ? `<br><span class="text-[10px] text-slate-400">${b.profiles?.nama_lengkap || ''}</span>` : ''}</td>
-                        <td class="p-2">${b.jumlah}</td>
-                        <td class="p-2">${formatRp(b.harga_modal_supplier)}</td>
-                        <td class="p-2">${formatRp(b.harga_jual_kantin)}</td>
+                        <td class="p-2">
+                            <div class="font-medium">${b.nama_barang}</div>
+                            ${isAdmin && filterId === 'all' ? `<div class="text-[10px] text-slate-400">${b.profiles?.nama_lengkap || '-'}</div>` : ''}
+                        </td>
+                        <td class="p-2 text-center">${b.jumlah}</td>
+                        <td class="p-2 text-right">${formatRp(b.harga_modal_supplier)}</td>
+                        <td class="p-2 text-right">${formatRp(b.harga_jual_kantin)}</td>
                     </tr>`;
             });
 
             const tbAmbil = document.getElementById('tabel-ambil');
             tbAmbil.innerHTML = '';
-            (ambil || []).forEach(a => {
+            ambilFiltered.forEach(a => {
                 totalDiambil += Number(a.jumlah_uang);
                 tbAmbil.innerHTML += `
                     <tr>
                         <td class="p-2 whitespace-nowrap">${formatTgl(a.tanggal)}</td>
                         <td class="p-2">
-                            <span class="font-medium">${currentProfile.role === 'admin' ? (a.profiles?.nama_lengkap || '') : ''}</span>
+                            ${isAdmin && filterId === 'all' ? `<div class="font-medium">${a.profiles?.nama_lengkap || '-'}</div>` : ''}
                             <div class="text-slate-500">${a.keterangan || '-'}</div>
                         </td>
                         <td class="p-2 text-right font-bold text-amber-700 whitespace-nowrap">${formatRp(a.jumlah_uang)}</td>
                     </tr>`;
             });
 
+            // Rekap per supplier hanya ditampilkan saat Admin melihat semua supplier
+            const rekapSection = document.getElementById('admin-rekap-section');
+            if (isAdmin && filterId === 'all') {
+                rekapSection.classList.remove('hidden');
+                const mapSupplier = {};
+                allProfiles.forEach(p => {
+                    mapSupplier[p.id] = { nama: p.id === currentUser.id ? `${p.nama_lengkap} (Saya)` : p.nama_lengkap, modal: 0, jual: 0, diambil: 0 };
+                });
+                allBarang.forEach(b => {
+                    if (!mapSupplier[b.supplier_id]) {
+                        mapSupplier[b.supplier_id] = { nama: b.profiles?.nama_lengkap || 'Supplier', modal: 0, jual: 0, diambil: 0 };
+                    }
+                    mapSupplier[b.supplier_id].modal += Number(b.jumlah) * Number(b.harga_modal_supplier);
+                    mapSupplier[b.supplier_id].jual += Number(b.jumlah) * Number(b.harga_jual_kantin);
+                });
+                allAmbil.forEach(a => {
+                    if (!mapSupplier[a.supplier_id]) {
+                        mapSupplier[a.supplier_id] = { nama: a.profiles?.nama_lengkap || 'Supplier', modal: 0, jual: 0, diambil: 0 };
+                    }
+                    mapSupplier[a.supplier_id].diambil += Number(a.jumlah_uang);
+                });
+
+                const tbRekap = document.getElementById('tabel-rekap');
+                tbRekap.innerHTML = '';
+                Object.values(mapSupplier).forEach(s => {
+                    if (s.modal === 0 && s.diambil === 0) return;
+                    const sisa = s.modal - s.diambil;
+                    const untung = s.jual - s.modal;
+                    tbRekap.innerHTML += `
+                        <tr>
+                            <td class="p-2.5 font-semibold">${s.nama}</td>
+                            <td class="p-2.5 text-right">${formatRp(s.modal)}</td>
+                            <td class="p-2.5 text-right">${formatRp(s.jual)}</td>
+                            <td class="p-2.5 text-right text-amber-700">${formatRp(s.diambil)}</td>
+                            <td class="p-2.5 text-right font-bold text-navy">${formatRp(sisa)}</td>
+                            <td class="p-2.5 text-right font-bold text-emerald-600">${formatRp(untung)}</td>
+                        </tr>`;
+                });
+            } else {
+                rekapSection.classList.add('hidden');
+            }
+
             document.getElementById('stat-modal').innerText = formatRp(totalModal);
             document.getElementById('stat-jual').innerText = formatRp(totalJual);
             document.getElementById('stat-diambil').innerText = formatRp(totalDiambil);
 
-            if (currentProfile.role === 'admin') {
-                const profit = totalJual - totalModal;
-                document.getElementById('stat-profit').innerText = formatRp(profit);
+            if (isViewingMine) {
+                document.getElementById('label-profit').innerText = 'Sisa Hak Belum Diambil';
+                document.getElementById('stat-profit').innerText = formatRp(totalModal - totalDiambil);
             } else {
-                const sisa = totalModal - totalDiambil;
-                document.getElementById('stat-profit').innerText = formatRp(sisa);
+                document.getElementById('label-profit').innerText = 'Potensi Untung Kantin';
+                document.getElementById('stat-profit').innerText = formatRp(totalJual - totalModal);
             }
         }
 
