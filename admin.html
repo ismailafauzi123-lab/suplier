@@ -4,31 +4,53 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Kantin Al Bashiroh</title>
+    <meta name="theme-color" content="#0f172a">
+    <link rel="manifest" href="admin-manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M16 42l10-12 8 7 14-17' fill='none' stroke='%23d4af37' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="logo-supplier.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    colors: {
-                        navy: '#0f172a',
-                        gold: '#d4af37',
-                    }
+                    colors: { navy: '#0f172a', gold: '#d4af37' }
                 }
             }
         }
     </script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #fff !important; }
+        }
+        #admin-splash.hide { opacity: 0; visibility: hidden; }
+        #admin-splash { transition: opacity 0.4s ease, visibility 0.4s ease; }
+    </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
 
+    <!-- Splash Admin -->
+    <div id="admin-splash" class="fixed inset-0 z-[100] bg-navy flex flex-col items-center justify-center text-white px-6">
+        <img src="logo-supplier.png" onerror="this.style.display='none'" alt="Logo" class="w-16 h-16 rounded-2xl bg-white p-1 border-2 border-gold mb-3">
+        <h1 class="text-lg font-bold text-gold">Panel Admin — Kantin Al Bashiroh</h1>
+        <p class="text-xs text-slate-300 mt-1">Memuat mutasi &amp; laporan keuangan...</p>
+    </div>
+
     <!-- Navbar Admin -->
-    <nav id="navbar" class="hidden bg-navy text-white shadow-md sticky top-0 z-50">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-            <div>
-                <h1 class="text-lg font-bold text-gold tracking-wide">Panel Admin — Kantin Al Bashiroh</h1>
-                <p id="user-info" class="text-xs text-slate-300"></p>
+    <nav id="navbar" class="hidden bg-navy text-white shadow-md sticky top-0 z-40 no-print">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-3">
+                <img src="logo-supplier.png" onerror="this.style.display='none'" alt="Logo" class="w-9 h-9 rounded-lg object-cover bg-white p-0.5 border border-gold/60">
+                <div>
+                    <h1 class="text-lg font-bold text-gold tracking-wide leading-tight">Panel Admin — Kantin Al Bashiroh</h1>
+                    <p id="user-info" class="text-xs text-slate-300"></p>
+                </div>
             </div>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
+                <button id="btn-install-admin" onclick="installAdminPWA()" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded font-bold transition">Install Admin</button>
+                <button onclick="exportSpreadsheet()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Export Excel/CSV</button>
+                <button onclick="window.print()" class="bg-gold hover:bg-amber-400 text-navy text-xs px-3 py-1.5 rounded font-bold transition">Export PDF</button>
                 <a href="index.html" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Ke Halaman Supplier</a>
                 <button onclick="logout()" class="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Keluar</button>
             </div>
@@ -59,9 +81,7 @@
 
     <!-- Dashboard Admin -->
     <div id="dashboard-section" class="hidden max-w-6xl mx-auto p-4 pb-20">
-        
-        <!-- Filter Supplier -->
-        <div class="bg-white p-4 rounded-xl shadow mb-5 flex flex-wrap gap-3 items-center justify-between">
+        <div class="bg-white p-4 rounded-xl shadow mb-5 flex flex-wrap gap-3 items-center justify-between no-print">
             <div class="flex flex-wrap gap-3 items-center">
                 <div>
                     <label class="block text-[11px] text-slate-500 font-semibold">Filter Supplier</label>
@@ -77,23 +97,46 @@
             </div>
         </div>
 
-        <!-- 3 Kartu Utama: Total Titipan, Sudah Diambil, Keuntungan Kantin (+ / -) -->
+        <!-- 3 Kartu Klikable untuk Mutasi Riwayat -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div class="bg-white p-5 rounded-xl shadow border-l-4 border-navy">
-                <p class="text-xs text-slate-500 font-medium">Total Titipan</p>
+            <div onclick="bukaMutasi('titipan')" class="cursor-pointer bg-white p-5 rounded-xl shadow border-l-4 border-navy hover:ring-2 hover:ring-navy/40 transition">
+                <p class="text-xs text-slate-500 font-medium">Total Titipan <span class="text-[10px] text-navy underline ml-1">Lihat Mutasi</span></p>
                 <p id="stat-titipan" class="text-2xl font-bold text-navy mt-1">Rp 0</p>
             </div>
-            <div class="bg-white p-5 rounded-xl shadow border-l-4 border-amber-500">
-                <p class="text-xs text-slate-500 font-medium">Sudah Diambil</p>
+            <div onclick="bukaMutasi('diambil')" class="cursor-pointer bg-white p-5 rounded-xl shadow border-l-4 border-amber-500 hover:ring-2 hover:ring-amber-400 transition">
+                <p class="text-xs text-slate-500 font-medium">Sudah Diambil <span class="text-[10px] text-amber-700 underline ml-1">Lihat Mutasi</span></p>
                 <p id="stat-diambil" class="text-2xl font-bold text-amber-600 mt-1">Rp 0</p>
             </div>
             <div class="bg-white p-5 rounded-xl shadow border-l-4 border-emerald-500">
-                <p class="text-xs text-slate-500 font-medium">Keuntungan Kantin (10%)</p>
-                <p id="stat-untung" class="text-2xl font-bold text-emerald-600 mt-1">Rp 0</p>
-                <div class="flex gap-2 mt-3">
-                    <button type="button" onclick="ubahSaldoKantin(1)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-1.5 rounded transition">+ Tambah</button>
-                    <button type="button" onclick="ubahSaldoKantin(-1)" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-1.5 rounded transition">- Kurang</button>
+                <div onclick="bukaMutasi('untung')" class="cursor-pointer">
+                    <p class="text-xs text-slate-500 font-medium">Keuntungan Kantin (10%) <span class="text-[10px] text-emerald-700 underline ml-1">Lihat Mutasi</span></p>
+                    <p id="stat-untung" class="text-2xl font-bold text-emerald-600 mt-1">Rp 0</p>
                 </div>
+                <div class="flex gap-2 mt-3 no-print">
+                    <button type="button" onclick="bukaModalKas(1)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-1.5 rounded transition">+ Tambah</button>
+                    <button type="button" onclick="bukaModalKas(-1)" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-1.5 rounded transition">- Kurang</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Mutasi Riwayat Kotak yang Diklik -->
+        <div id="mutasi-panel" class="hidden bg-white p-4 rounded-xl shadow mb-6 border-t-4 border-navy">
+            <div class="flex justify-between items-center border-b pb-2 mb-3">
+                <h3 id="mutasi-title" class="font-bold text-navy text-sm">Mutasi Riwayat</h3>
+                <button onclick="document.getElementById('mutasi-panel').classList.add('hidden')" class="text-xs text-slate-500 hover:text-slate-800 font-bold no-print">Tutup ✕</button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-100 text-slate-700">
+                        <tr>
+                            <th class="p-2">Tanggal</th>
+                            <th class="p-2">Supplier / Sumber</th>
+                            <th class="p-2">Keterangan</th>
+                            <th class="p-2 text-right">Nominal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabel-mutasi" class="divide-y"></tbody>
+                </table>
             </div>
         </div>
 
@@ -115,7 +158,7 @@
             </div>
         </div>
 
-        <!-- Riwayat Keuntungan Kantin (Dari Supplier + Penyesuaian +/-) -->
+        <!-- Riwayat Keuntungan Kantin -->
         <div class="bg-white p-4 rounded-xl shadow mb-6 overflow-hidden">
             <h3 class="font-bold text-emerald-700 mb-3 text-sm border-b pb-2">Riwayat Keuntungan Kantin (Dari Supplier &amp; Penyesuaian)</h3>
             <div class="overflow-x-auto">
@@ -133,7 +176,7 @@
             </div>
         </div>
 
-        <!-- Tabel Konfirmasi Pengambilan Supplier -->
+        <!-- Konfirmasi Pengambilan Supplier -->
         <div class="bg-white p-4 rounded-xl shadow overflow-hidden">
             <h3 class="font-bold text-amber-700 mb-3 text-sm">Pengambilan / Tagihan Supplier (Konfirmasi Sdh Diambil)</h3>
             <div class="overflow-x-auto">
@@ -144,7 +187,7 @@
                             <th class="p-2">Supplier &amp; Barang</th>
                             <th class="p-2 text-right">Nominal</th>
                             <th class="p-2 text-center">Status</th>
-                            <th class="p-2 text-center">Aksi</th>
+                            <th class="p-2 text-center no-print">Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="tabel-ambil" class="divide-y"></tbody>
@@ -153,17 +196,51 @@
         </div>
     </div>
 
+    <!-- Modal Tambah / Kurang Saldo Keuntungan Kantin -->
+    <div id="modal-kas" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-5">
+            <h3 id="modal-kas-title" class="font-bold text-navy text-base mb-3">Sesuaikan Keuntungan Kantin</h3>
+            <form onsubmit="simpanModalKas(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Nominal (Rp)</label>
+                    <input type="number" id="kas-nominal" required min="1" class="w-full border rounded px-3 py-2 text-sm" placeholder="Contoh: 25000">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Keterangan untuk Apa</label>
+                    <input type="text" id="kas-ket" required class="w-full border rounded px-3 py-2 text-sm" placeholder="Contoh: Beli plastik / bonus kas kantin">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="tutupModalKas()" class="px-4 py-2 rounded bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
+                    <button type="submit" id="btn-simpan-kas" class="px-4 py-2 rounded bg-emerald-600 text-white text-xs font-bold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         const SUPABASE_URL = 'https://wxnfcvbjpjcdwwyubeld.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind4bmZjdmJqcGpjZHd3eXViZWxkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2NjYxNjYsImV4cCI6MjExNDI0MjE2Nn0.Qk2fPJ0eIfhXpS_FfZSdA5ehh0U98xFHO0_O9w_jlSY';
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
         const PERSEN_KANTIN = 10;
 
-        let allProfiles = [];
-        let allBarang = [];
-        let allAmbil = [];
-        let allKas = [];
+        let deferredAdminPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredAdminPrompt = e;
+            document.getElementById('btn-install-admin').classList.remove('hidden');
+        });
+        async function installAdminPWA() {
+            if (!deferredAdminPrompt) return;
+            deferredAdminPrompt.prompt();
+            await deferredAdminPrompt.userChoice;
+            deferredAdminPrompt = null;
+            document.getElementById('btn-install-admin').classList.add('hidden');
+        }
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
+        let allProfiles = [], allBarang = [], allAmbil = [], allKas = [];
+        let arahKasAktif = 1;
+        let mutasiCache = { titipan: [], diambil: [], untung: [] };
 
         const formatRp = (angka) => 'Rp ' + Math.round(Number(angka || 0)).toLocaleString('id-ID');
         const formatTgl = (iso) => new Date(iso).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
@@ -175,32 +252,32 @@
         }
 
         async function handleLogin() {
-            const email = document.getElementById('auth-email').value.trim();
-            const password = document.getElementById('auth-password').value;
-            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            const { error } = await supabaseClient.auth.signInWithPassword({
+                email: document.getElementById('auth-email').value.trim(),
+                password: document.getElementById('auth-password').value
+            });
             if (error) return showAlert('Login gagal: ' + error.message);
             checkUser();
         }
 
-        async function logout() {
-            await supabaseClient.auth.signOut();
-            location.reload();
-        }
+        async function logout() { await supabaseClient.auth.signOut(); location.reload(); }
 
         async function checkUser() {
-            const { data: { user } } = await supabaseClient.auth.getUser();
-            if (!user) return;
-            const { data: profile, error } = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
-            if (error || !profile) return showAlert('Profil tidak ditemukan.');
-            if (profile.role !== 'admin') {
-                await supabaseClient.auth.signOut();
-                return showAlert('Akses ditolak! Akun ini bukan Admin.');
+            try {
+                const { data: { user } } = await supabaseClient.auth.getUser();
+                if (!user) return;
+                const { data: profile, error } = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
+                if (error || !profile) return showAlert('Profil tidak ditemukan.');
+                if (profile.role !== 'admin') { await supabaseClient.auth.signOut(); return showAlert('Akses ditolak! Akun ini bukan Admin.'); }
+                document.getElementById('auth-section').classList.add('hidden');
+                document.getElementById('navbar').classList.remove('hidden');
+                document.getElementById('dashboard-section').classList.remove('hidden');
+                document.getElementById('user-info').innerText = `${profile.nama_lengkap} (ADMIN)`;
+                await loadData();
+            } finally {
+                const s = document.getElementById('admin-splash');
+                if (s) setTimeout(() => s.classList.add('hide'), 300);
             }
-            document.getElementById('auth-section').classList.add('hidden');
-            document.getElementById('navbar').classList.remove('hidden');
-            document.getElementById('dashboard-section').classList.remove('hidden');
-            document.getElementById('user-info').innerText = `${profile.nama_lengkap} (ADMIN)`;
-            loadData();
         }
 
         async function loadData() {
@@ -218,44 +295,94 @@
             const select = document.getElementById('filter-supplier');
             const currentVal = select.value;
             select.innerHTML = '<option value="all">Semua Supplier</option>';
-            allProfiles.forEach(p => {
-                select.innerHTML += `<option value="${p.id}">${p.nama_lengkap}</option>`;
-            });
+            allProfiles.forEach(p => { select.innerHTML += `<option value="${p.id}">${p.nama_lengkap}</option>`; });
             select.value = currentVal || 'all';
             document.getElementById('stat-total-supplier').innerText = allProfiles.length;
             renderAll();
         }
 
-        async function ubahSaldoKantin(arah) {
-            const label = arah > 0 ? 'Tambah' : 'Kurang';
-            const input = prompt(`Nominal ${label} Keuntungan Kantin (Rp):`);
-            if (!input) return;
-            const nominal = Number(String(input).replace(/[^0-9]/g, ''));
-            if (!nominal || nominal <= 0) return alert('Nominal harus lebih dari 0.');
+        function bukaModalKas(arah) {
+            arahKasAktif = arah;
+            document.getElementById('modal-kas-title').innerText = arah > 0 ? 'Tambah Saldo Keuntungan Kantin' : 'Kurangi Saldo Keuntungan Kantin';
+            document.getElementById('btn-simpan-kas').className = `px-4 py-2 rounded text-white text-xs font-bold ${arah > 0 ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'}`;
+            document.getElementById('kas-nominal').value = '';
+            document.getElementById('kas-ket').value = '';
+            document.getElementById('modal-kas').classList.remove('hidden');
+        }
 
-            const ket = prompt(`Keterangan ${label} (opsional):`) || `Penyesuaian ${label.toLowerCase()} keuntungan kantin`;
+        function tutupModalKas() { document.getElementById('modal-kas').classList.add('hidden'); }
+
+        async function simpanModalKas(e) {
+            e.preventDefault();
+            const nominal = Number(document.getElementById('kas-nominal').value || 0);
+            const ket = document.getElementById('kas-ket').value.trim();
+            if (!nominal || !ket) return;
             const { data: { user } } = await supabaseClient.auth.getUser();
-
             const { error } = await supabaseClient.from('kas_kantin').insert({
-                perubahan: arah * nominal,
-                keterangan: ket.trim(),
+                perubahan: arahKasAktif * nominal,
+                keterangan: ket,
                 created_by: user?.id || null
             });
-            if (error) return alert('Gagal menyimpan penyesuaian kas (pastikan tabel kas_kantin sudah dibuat): ' + error.message);
+            if (error) return alert('Gagal menyimpan: ' + error.message);
+            tutupModalKas();
             loadData();
         }
 
-        async function konfirmasiSdhDiambil(id) {
-            const { error } = await supabaseClient
-                .from('pengambilan_dana')
-                .update({
-                    status_bayar: 'sudah_dibayar',
-                    dikonfirmasi_at: new Date().toISOString()
-                })
-                .eq('id', id);
+        function bukaMutasi(jenis) {
+            const panel = document.getElementById('mutasi-panel');
+            const title = document.getElementById('mutasi-title');
+            const tbody = document.getElementById('tabel-mutasi');
+            const mapTitle = {
+                titipan: 'Mutasi Riwayat — Total Titipan',
+                diambil: 'Mutasi Riwayat — Sudah Diambil',
+                untung: 'Mutasi Riwayat — Keuntungan Kantin (10% & Penyesuaian)'
+            };
+            title.innerText = mapTitle[jenis] || 'Mutasi Riwayat';
+            const rows = mutasiCache[jenis] || [];
+            tbody.innerHTML = rows.length
+                ? rows.map(r => `<tr><td class="p-2 whitespace-nowrap">${r.tgl}</td><td class="p-2 font-semibold">${r.sumber}</td><td class="p-2">${r.ket}</td><td class="p-2 text-right font-bold ${r.nominal >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${r.nominal >= 0 ? '+' : ''}${formatRp(r.nominal)}</td></tr>`).join('')
+                : `<tr><td colspan="4" class="p-3 text-center text-slate-400">Belum ada mutasi.</td></tr>`;
+            panel.classList.remove('hidden');
+        }
 
+        async function konfirmasiSdhDiambil(id) {
+            const { error } = await supabaseClient.from('pengambilan_dana').update({
+                status_bayar: 'sudah_dibayar',
+                dikonfirmasi_at: new Date().toISOString()
+            }).eq('id', id);
             if (error) return alert('Gagal konfirmasi: ' + error.message);
             loadData();
+        }
+
+        function exportSpreadsheet() {
+            const filterId = document.getElementById('filter-supplier').value;
+            const ambilFiltered = filterId === 'all' ? allAmbil : allAmbil.filter(a => a.supplier_id === filterId);
+            const rows = [['Tanggal Ambil', 'Supplier', 'Barang', 'Terjual', 'Retur/Rusak', 'Tujuan', 'Nominal Dibayar', 'Untung Kantin', 'Status']];
+            ambilFiltered.forEach(a => {
+                const b = allBarang.find(x => Number(x.id) === Number(a.barang_masuk_id));
+                const omzet = Number(a.jumlah_uang || 0);
+                const untung = a.untung_kantin != null ? Number(a.untung_kantin) : Math.round(omzet * (PERSEN_KANTIN / 100));
+                const bersih = a.nominal_bersih != null ? Number(a.nominal_bersih) : (omzet - untung);
+                rows.push([
+                    formatTgl(a.tanggal_ambil || a.tanggal),
+                    a.profiles?.nama_lengkap || '-',
+                    b ? b.nama_barang : (a.rincian_terjual || '-'),
+                    a.qty_terjual || 0,
+                    a.qty_retur || 0,
+                    a.tujuan_kirim || '-',
+                    bersih,
+                    untung,
+                    a.status_bayar || 'menunggu'
+                ]);
+            });
+            const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `laporan-kantin-al-bashiroh-${new Date().toISOString().slice(0, 10)}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
         }
 
         function renderAll() {
@@ -264,14 +391,16 @@
             const ambilFiltered = filterId === 'all' ? allAmbil : allAmbil.filter(a => a.supplier_id === filterId);
 
             let totalTitipan = 0, totalDiambil = 0, totalUntungSupplier = 0;
+            const mutasiTitipan = [], mutasiDiambil = [], riwayatUntung = [];
 
             barangFiltered.forEach(b => {
-                totalTitipan += Number(b.jumlah) * Number(b.harga_jual_kantin);
+                const nilai = Number(b.jumlah) * Number(b.harga_jual_kantin);
+                totalTitipan += nilai;
+                mutasiTitipan.push({ ts: new Date(b.tanggal).getTime(), tgl: formatTgl(b.tanggal), sumber: b.profiles?.nama_lengkap || '-', ket: `${b.nama_barang} (${b.jumlah} pcs x ${formatRp(b.harga_jual_kantin)})`, nominal: nilai });
             });
 
             const tbAmbil = document.getElementById('tabel-ambil');
             tbAmbil.innerHTML = '';
-            const riwayatUntung = [];
 
             ambilFiltered.forEach(a => {
                 const omzet = Number(a.jumlah_uang || 0);
@@ -280,44 +409,26 @@
                 totalUntungSupplier += untung;
 
                 const isPaid = a.status_bayar === 'sudah_dibayar';
-                if (isPaid) totalDiambil += bersih;
-
+                const namaSup = a.profiles?.nama_lengkap || '-';
                 const b = allBarang.find(x => Number(x.id) === Number(a.barang_masuk_id));
                 const judulBarang = b ? `${b.nama_barang} (Masuk ${formatTgl(b.tanggal)})` : (a.rincian_terjual || '-');
-                const namaSup = a.profiles?.nama_lengkap || '-';
                 const tglRaw = a.tanggal_ambil || a.tanggal;
+
+                if (isPaid) {
+                    totalDiambil += bersih;
+                    mutasiDiambil.push({ ts: new Date(a.dikonfirmasi_at || tglRaw).getTime(), tgl: formatTgl(a.dikonfirmasi_at || tglRaw), sumber: namaSup, ket: `${judulBarang} — Ke: ${a.tujuan_kirim || '-'}`, nominal: bersih });
+                }
 
                 riwayatUntung.push({
                     ts: new Date(tglRaw).getTime(),
                     tgl: formatTgl(tglRaw),
                     sumber: namaSup,
                     rincian: `${judulBarang} — Terjual: <b>${a.qty_terjual || 0}</b> pcs, Tidak terjual/retur: <b>${a.qty_retur || 0}</b> pcs`,
+                    ket: `${judulBarang} (Laku ${a.qty_terjual || 0}, Retur ${a.qty_retur || 0})`,
                     nominal: untung
                 });
 
-                tbAmbil.innerHTML += `
-                    <tr>
-                        <td class="p-2 whitespace-nowrap">${formatTgl(tglRaw)}</td>
-                        <td class="p-2">
-                            <div class="font-semibold text-navy">${namaSup}</div>
-                            <div class="text-slate-700">${judulBarang}</div>
-                            <div class="text-[10px] text-slate-500">Laku: <b>${a.qty_terjual || 0}</b> | Retur/Rusak: <b>${a.qty_retur || 0}</b> | Ke: ${a.tujuan_kirim || '-'}</div>
-                        </td>
-                        <td class="p-2 text-right font-bold text-amber-700 whitespace-nowrap">
-                            ${formatRp(bersih)}
-                            <div class="text-[10px] text-emerald-600">Untung: ${formatRp(untung)}</div>
-                        </td>
-                        <td class="p-2 text-center whitespace-nowrap">
-                            ${isPaid
-                                ? `<span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded">Sdh Diambil</span>`
-                                : `<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded">Menunggu</span>`}
-                        </td>
-                        <td class="p-2 text-center whitespace-nowrap">
-                            ${isPaid
-                                ? `<span class="text-[10px] text-slate-400">Terkonfirmasi</span>`
-                                : `<button onclick="konfirmasiSdhDiambil(${a.id})" class="bg-navy hover:bg-slate-800 text-gold text-[10px] font-bold px-2.5 py-1 rounded">Sdh Diambil</button>`}
-                        </td>
-                    </tr>`;
+                tbAmbil.innerHTML += `<tr><td class="p-2 whitespace-nowrap">${formatTgl(tglRaw)}</td><td class="p-2"><div class="font-semibold text-navy">${namaSup}</div><div class="text-slate-700">${judulBarang}</div><div class="text-[10px] text-slate-500">Laku: <b>${a.qty_terjual || 0}</b> | Retur/Rusak: <b>${a.qty_retur || 0}</b> | Ke: ${a.tujuan_kirim || '-'}</div></td><td class="p-2 text-right font-bold text-amber-700 whitespace-nowrap">${formatRp(bersih)}<div class="text-[10px] text-emerald-600">Untung: ${formatRp(untung)}</div></td><td class="p-2 text-center whitespace-nowrap">${isPaid ? `<span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded">Sdh Diambil</span>` : `<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded">Menunggu</span>`}</td><td class="p-2 text-center whitespace-nowrap no-print">${isPaid ? `<span class="text-[10px] text-slate-400">Terkonfirmasi</span>` : `<button onclick="konfirmasiSdhDiambil(${a.id})" class="bg-navy hover:bg-slate-800 text-gold text-[10px] font-bold px-2.5 py-1 rounded">Sdh Diambil</button>`}</td></tr>`;
             });
 
             let totalPenyesuaian = 0;
@@ -330,32 +441,24 @@
                         tgl: formatTgl(k.created_at),
                         sumber: ubah >= 0 ? 'Admin (+ Tambah)' : 'Admin (- Kurang)',
                         rincian: k.keterangan || 'Penyesuaian saldo keuntungan kantin',
+                        ket: k.keterangan || 'Penyesuaian kas kantin',
                         nominal: ubah
                     });
                 });
             }
 
             riwayatUntung.sort((x, y) => y.ts - x.ts);
-            const tbUntung = document.getElementById('tabel-riwayat-untung');
-            tbUntung.innerHTML = '';
-            if (riwayatUntung.length === 0) {
-                tbUntung.innerHTML = `<tr><td colspan="4" class="p-3 text-center text-slate-400">Belum ada riwayat keuntungan kantin.</td></tr>`;
-            } else {
-                riwayatUntung.forEach(item => {
-                    const positif = item.nominal >= 0;
-                    tbUntung.innerHTML += `
-                        <tr>
-                            <td class="p-2.5 whitespace-nowrap">${item.tgl}</td>
-                            <td class="p-2.5 font-semibold text-navy">${item.sumber}</td>
-                            <td class="p-2.5 text-slate-700">${item.rincian}</td>
-                            <td class="p-2.5 text-right font-bold whitespace-nowrap ${positif ? 'text-emerald-600' : 'text-rose-600'}">
-                                ${positif ? '+' : ''}${formatRp(item.nominal)}
-                            </td>
-                        </tr>`;
-                });
-            }
+            mutasiCache = {
+                titipan: mutasiTitipan.sort((x, y) => y.ts - x.ts),
+                diambil: mutasiDiambil.sort((x, y) => y.ts - x.ts),
+                untung: riwayatUntung
+            };
 
-            // Rekap per supplier
+            const tbUntung = document.getElementById('tabel-riwayat-untung');
+            tbUntung.innerHTML = riwayatUntung.length
+                ? riwayatUntung.map(item => `<tr><td class="p-2.5 whitespace-nowrap">${item.tgl}</td><td class="p-2.5 font-semibold text-navy">${item.sumber}</td><td class="p-2.5 text-slate-700">${item.rincian}</td><td class="p-2.5 text-right font-bold whitespace-nowrap ${item.nominal >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${item.nominal >= 0 ? '+' : ''}${formatRp(item.nominal)}</td></tr>`).join('')
+                : `<tr><td colspan="4" class="p-3 text-center text-slate-400">Belum ada riwayat keuntungan kantin.</td></tr>`;
+
             const mapSup = {};
             allProfiles.forEach(p => { mapSup[p.id] = { nama: p.nama_lengkap, titipan: 0, diambil: 0, untung: 0 }; });
             barangFiltered.forEach(b => {
@@ -372,17 +475,9 @@
             });
 
             const tbRekap = document.getElementById('tabel-rekap');
-            tbRekap.innerHTML = '';
-            Object.values(mapSup).forEach(s => {
-                if (s.titipan === 0 && s.diambil === 0 && s.untung === 0) return;
-                tbRekap.innerHTML += `
-                    <tr>
-                        <td class="p-2.5 font-semibold">${s.nama}</td>
-                        <td class="p-2.5 text-right">${formatRp(s.titipan)}</td>
-                        <td class="p-2.5 text-right text-amber-700 font-bold">${formatRp(s.diambil)}</td>
-                        <td class="p-2.5 text-right text-emerald-600 font-bold">${formatRp(s.untung)}</td>
-                    </tr>`;
-            });
+            tbRekap.innerHTML = Object.values(mapSup)
+                .filter(s => s.titipan || s.diambil || s.untung)
+                .map(s => `<tr><td class="p-2.5 font-semibold">${s.nama}</td><td class="p-2.5 text-right">${formatRp(s.titipan)}</td><td class="p-2.5 text-right text-amber-700 font-bold">${formatRp(s.diambil)}</td><td class="p-2.5 text-right text-emerald-600 font-bold">${formatRp(s.untung)}</td></tr>`).join('');
 
             document.getElementById('stat-titipan').innerText = formatRp(totalTitipan);
             document.getElementById('stat-diambil').innerText = formatRp(totalDiambil);
