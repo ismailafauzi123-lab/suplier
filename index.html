@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kantin Al Bashiroh - Sistem Konsinyasi</title>
+    <meta name="theme-color" content="#0f172a">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ccircle cx='22' cy='18' r='6' fill='%2306b6d4'/%3E%3Cpath d='M14 48V32a8 8 0 0 1 8-8h6l10 6' fill='none' stroke='%2306b6d4' stroke-width='5' stroke-linecap='round'/%3E%3Crect x='34' y='34' width='18' height='16' rx='3' fill='%23f59e0b'/%3E%3Crect x='40' y='24' width='12' height='12' rx='2' fill='%23ef4444'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="logo-supplier.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -18,17 +22,57 @@
             }
         }
     </script>
+    <style>
+        #splash-screen {
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+        #splash-screen.hide {
+            opacity: 0;
+            visibility: hidden;
+        }
+        @keyframes pulseRing {
+            0% { transform: scale(0.92); opacity: 0.8; }
+            70% { transform: scale(1.25); opacity: 0; }
+            100% { transform: scale(1.25); opacity: 0; }
+        }
+        .pulse-ring {
+            animation: pulseRing 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+    </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
+
+    <!-- Splash / Loading Screen -->
+    <div id="splash-screen" class="fixed inset-0 z-[100] bg-navy flex flex-col items-center justify-center text-white px-6">
+        <div class="relative flex items-center justify-center mb-5">
+            <span class="pulse-ring absolute w-24 h-24 rounded-full border-2 border-gold/60"></span>
+            <img src="logo-supplier.png" onerror="this.style.display='none';document.getElementById('splash-svg').classList.remove('hidden');" alt="Logo Supplier" class="w-20 h-20 rounded-2xl object-cover bg-white p-1 shadow-2xl border-2 border-gold">
+            <svg id="splash-svg" class="hidden w-20 h-20 rounded-2xl bg-slate-900 p-2 border-2 border-gold" viewBox="0 0 64 64">
+                <circle cx="22" cy="18" r="6" fill="#06b6d4"/>
+                <path d="M14 48V32a8 8 0 0 1 8-8h6l10 6" fill="none" stroke="#06b6d4" stroke-width="5" stroke-linecap="round"/>
+                <rect x="34" y="34" width="18" height="16" rx="3" fill="#f59e0b"/>
+                <rect x="40" y="24" width="12" height="12" rx="2" fill="#ef4444"/>
+            </svg>
+        </div>
+        <h1 class="text-xl font-bold text-gold tracking-wide">Kantin Al Bashiroh</h1>
+        <p class="text-xs text-slate-300 mt-1">Menyiapkan sistem konsinyasi supplier...</p>
+        <div class="w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-4">
+            <div class="h-full w-2/3 bg-gradient-to-r from-amber-400 to-gold rounded-full animate-pulse"></div>
+        </div>
+    </div>
 
     <!-- Navbar -->
     <nav id="navbar" class="hidden bg-navy text-white shadow-md sticky top-0 z-50">
         <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-2">
-            <div>
-                <h1 class="text-lg font-bold text-gold tracking-wide">Kantin Al Bashiroh</h1>
-                <p id="user-info" class="text-xs text-slate-300"></p>
+            <div class="flex items-center gap-3">
+                <img src="logo-supplier.png" onerror="this.style.display='none'" alt="Logo" class="w-9 h-9 rounded-lg object-cover bg-white p-0.5 border border-gold/60">
+                <div>
+                    <h1 class="text-lg font-bold text-gold tracking-wide leading-tight">Kantin Al Bashiroh</h1>
+                    <p id="user-info" class="text-xs text-slate-300"></p>
+                </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-install-pwa" onclick="installPWA()" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded font-bold transition">Install App</button>
                 <a href="admin.html" id="link-admin" class="hidden bg-gold text-navy hover:bg-amber-400 text-xs px-3 py-1.5 rounded font-bold transition">Panel Admin</a>
                 <button onclick="editNamaProfil()" class="bg-slate-800 hover:bg-slate-700 text-gold border border-gold/40 text-xs px-3 py-1.5 rounded font-semibold transition">Edit Nama</button>
                 <button onclick="loadData()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Refresh</button>
@@ -41,12 +85,12 @@
     <div id="auth-section" class="flex items-center justify-center min-h-screen p-4">
         <div class="bg-white rounded-xl shadow-lg w-full max-w-md overflow-hidden border-t-4 border-gold">
             <div class="bg-navy p-6 text-center text-white">
+                <img src="logo-supplier.png" onerror="this.style.display='none'" alt="Logo Supplier" class="w-16 h-16 mx-auto mb-2 rounded-xl object-cover bg-white p-1 border border-gold">
                 <h2 class="text-2xl font-bold text-gold">Kantin Al Bashiroh</h2>
                 <p class="text-sm text-slate-300 mt-1">Sistem Barang Masuk & Hasil Penjualan</p>
             </div>
             <div class="p-6">
                 <div id="auth-alert" class="hidden mb-4 p-3 rounded text-sm"></div>
-                
                 <div class="mb-4">
                     <label class="block text-sm font-medium mb-1">Email</label>
                     <input type="email" id="auth-email" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy" placeholder="contoh@email.com">
@@ -59,9 +103,7 @@
                     <label class="block text-sm font-medium mb-1">Nama Lengkap / Nama Usaha</label>
                     <input type="text" id="auth-name" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy" placeholder="Misal: Kue Bu Siti">
                 </div>
-
                 <button id="btn-auth-action" onclick="handleLogin()" class="w-full bg-navy hover:bg-slate-800 text-gold font-bold py-2.5 rounded-lg transition">Masuk</button>
-                
                 <p class="text-center text-sm mt-4 text-slate-600">
                     <span id="auth-toggle-text">Belum punya akun supplier?</span>
                     <button onclick="toggleAuthMode()" id="auth-toggle-btn" class="text-navy font-bold underline">Daftar</button>
@@ -72,8 +114,6 @@
 
     <!-- Dashboard Utama -->
     <div id="dashboard-section" class="hidden max-w-6xl mx-auto p-4 pb-20">
-        
-        <!-- Bar Kontrol Khusus Admin -->
         <div id="admin-toolbar" class="hidden bg-white p-4 rounded-xl shadow mb-5 flex flex-wrap gap-3 items-center justify-between border-l-4 border-gold">
             <div class="flex flex-wrap gap-2 items-center">
                 <span class="text-xs font-bold text-navy mr-1">Mode Tampilan:</span>
@@ -88,7 +128,6 @@
             </div>
         </div>
 
-        <!-- Ringkasan Statistik -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
             <div class="bg-white p-4 rounded-xl shadow border-l-4 border-navy">
                 <p class="text-xs text-slate-500 font-medium">Total Nilai Titipan</p>
@@ -108,9 +147,7 @@
             </div>
         </div>
 
-        <!-- Form Input -->
         <div class="grid md:grid-cols-2 gap-4 mb-6">
-            <!-- Form Barang Masuk -->
             <div class="bg-white p-5 rounded-xl shadow">
                 <h3 class="font-bold text-navy border-b pb-2 mb-4 flex items-center gap-2">
                     <span class="w-2 h-5 bg-navy rounded-sm inline-block"></span>
@@ -138,7 +175,6 @@
                 </form>
             </div>
 
-            <!-- Form Input Hasil Penjualan -->
             <div class="bg-white p-5 rounded-xl shadow flex flex-col justify-between">
                 <div>
                     <h3 class="font-bold text-amber-700 border-b pb-2 mb-4 flex items-center gap-2">
@@ -153,7 +189,6 @@
                             </select>
                             <p id="out-barang-info" class="text-[11px] text-slate-500 mt-1 hidden"></p>
                         </div>
-
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="block text-xs font-semibold mb-1">Terjual (Pcs)</label>
@@ -164,17 +199,14 @@
                                 <input type="number" id="out-retur" oninput="updateRingkasanForm()" required min="0" value="0" class="w-full border rounded px-3 py-2 text-sm">
                             </div>
                         </div>
-
                         <div>
                             <label class="block text-xs font-semibold mb-1">Dikirim ke Mana</label>
                             <input type="text" id="out-tujuan" required class="w-full border rounded px-3 py-2 text-sm" placeholder="Contoh: Transfer BSI 7xxxxxxxxx / Tunai / DANA">
                         </div>
-
                         <div>
                             <label class="block text-xs font-semibold mb-1">Note / Keterangan (Opsional)</label>
                             <input type="text" id="out-ket" class="w-full border rounded px-3 py-2 text-sm" placeholder="Contoh: 2 pcs plastik robek / sisa diambil">
                         </div>
-
                         <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 grid grid-cols-2 gap-2 text-xs">
                             <div>
                                 <span class="text-slate-500 block">Keuntungan Kantin (10% Tetap)</span>
@@ -185,16 +217,13 @@
                                 <span id="form-total-bayar" class="font-bold text-navy text-sm">Rp 0</span>
                             </div>
                         </div>
-
                         <button type="submit" class="w-full bg-gold text-navy font-bold py-2.5 rounded text-sm hover:bg-amber-500 transition">Simpan Hasil</button>
                     </form>
                 </div>
             </div>
         </div>
 
-        <!-- Tabel Riwayat -->
         <div class="grid md:grid-cols-2 gap-4">
-            <!-- Riwayat Barang Masuk -->
             <div class="bg-white p-4 rounded-xl shadow overflow-hidden">
                 <h3 class="font-bold text-navy mb-3 text-sm">Riwayat Barang Masuk</h3>
                 <div class="overflow-x-auto">
@@ -212,8 +241,6 @@
                     </table>
                 </div>
             </div>
-
-            <!-- Riwayat Hasil Penjualan -->
             <div class="bg-white p-4 rounded-xl shadow overflow-hidden">
                 <h3 class="font-bold text-amber-700 mb-3 text-sm">Riwayat Hasil Penjualan / Nagih WA</h3>
                 <div class="overflow-x-auto">
@@ -221,7 +248,7 @@
                         <thead class="bg-slate-100 text-slate-600">
                             <tr>
                                 <th class="p-2">Tgl Ambil</th>
-                                <th class="p-2">Barang & Status</th>
+                                <th class="p-2">Barang &amp; Status</th>
                                 <th class="p-2 text-right">Dibayar</th>
                                 <th class="p-2 text-center">Nagih</th>
                             </tr>
@@ -242,14 +269,30 @@
         const PERSEN_KANTIN = 10;
         const MAX_HARGA_JUAL = 7000;
 
-        let isRegister = false;
-        let currentUser = null;
-        let currentProfile = null;
-        let adminViewMode = 'all';
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('btn-install-pwa').classList.remove('hidden');
+        });
+        async function installPWA() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            document.getElementById('btn-install-pwa').classList.add('hidden');
+        }
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+        }
 
-        let allProfiles = [];
-        let allBarang = [];
-        let allAmbil = [];
+        function hideSplash() {
+            const el = document.getElementById('splash-screen');
+            if (el) setTimeout(() => el.classList.add('hide'), 350);
+        }
+
+        let isRegister = false, currentUser = null, currentProfile = null, adminViewMode = 'all';
+        let allProfiles = [], allBarang = [], allAmbil = [];
 
         const formatRp = (angka) => 'Rp ' + Math.round(Number(angka || 0)).toLocaleString('id-ID');
         const formatTgl = (iso) => new Date(iso).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
@@ -275,27 +318,18 @@
             const select = document.getElementById('out-barang');
             const prevVal = select.value;
             select.innerHTML = '<option value="">-- Pilih Barang Titipan --</option>';
-
             const isAdmin = currentProfile?.role === 'admin';
             const filterId = isAdmin ? (document.getElementById('filter-supplier')?.value || 'all') : currentUser?.id;
 
-            // Barang yang sudah disimpan hasilnya (sisa <= 0) dihilangkan dari pilihan
-            const daftar = allBarang.filter(b => {
-                const matchSup = (isAdmin && filterId === 'all') ? true : b.supplier_id === filterId;
-                return matchSup && getSisaStok(b.id) > 0;
-            });
+            allBarang
+                .filter(b => (isAdmin && filterId === 'all' ? true : b.supplier_id === filterId) && getSisaStok(b.id) > 0)
+                .forEach(b => {
+                    const sisa = getSisaStok(b.id);
+                    const labelSup = (isAdmin && filterId === 'all' && b.profiles?.nama_lengkap) ? ` - ${b.profiles.nama_lengkap}` : '';
+                    select.innerHTML += `<option value="${b.id}">${b.nama_barang} (${formatTgl(b.tanggal)}${labelSup}) | Sisa: ${sisa} pcs | Jual: ${formatRp(b.harga_jual_kantin)}</option>`;
+                });
 
-            daftar.forEach(b => {
-                const sisa = getSisaStok(b.id);
-                const tgl = formatTgl(b.tanggal);
-                const namaSup = b.profiles?.nama_lengkap || '';
-                const labelSup = (isAdmin && filterId === 'all' && namaSup) ? ` - ${namaSup}` : '';
-                select.innerHTML += `<option value="${b.id}">${b.nama_barang} (${tgl}${labelSup}) | Sisa: ${sisa} pcs | Jual: ${formatRp(b.harga_jual_kantin)}</option>`;
-            });
-
-            if (prevVal && Array.from(select.options).some(o => o.value === prevVal)) {
-                select.value = prevVal;
-            }
+            if (prevVal && Array.from(select.options).some(o => o.value === prevVal)) select.value = prevVal;
             onSelectBarang();
         }
 
@@ -303,31 +337,20 @@
             const id = Number(document.getElementById('out-barang').value);
             const infoEl = document.getElementById('out-barang-info');
             const b = allBarang.find(x => Number(x.id) === id);
-
-            if (!b) {
-                infoEl.classList.add('hidden');
-                updateRingkasanForm();
-                return;
-            }
-
-            const sisa = getSisaStok(b.id);
-            infoEl.innerText = `Tgl Masuk: ${formatTgl(b.tanggal)} | Stok Awal: ${b.jumlah} pcs | Sisa: ${sisa} pcs | Harga Jual: ${formatRp(b.harga_jual_kantin)}/pcs`;
+            if (!b) { infoEl.classList.add('hidden'); updateRingkasanForm(); return; }
+            infoEl.innerText = `Tgl Masuk: ${formatTgl(b.tanggal)} | Stok Awal: ${b.jumlah} pcs | Sisa: ${getSisaStok(b.id)} pcs | Harga Jual: ${formatRp(b.harga_jual_kantin)}/pcs`;
             infoEl.classList.remove('hidden');
             updateRingkasanForm();
         }
 
         function hitungForm() {
-            const barangId = Number(document.getElementById('out-barang').value);
-            const b = allBarang.find(x => Number(x.id) === barangId);
+            const b = allBarang.find(x => Number(x.id) === Number(document.getElementById('out-barang').value));
             const terjual = Math.max(0, Number(document.getElementById('out-terjual').value || 0));
             const retur = Math.max(0, Number(document.getElementById('out-retur').value || 0));
-
             if (!b) return { b: null, terjual, retur, omzet: 0, untungKantin: 0, totalBayar: 0 };
-
             const omzet = terjual * Number(b.harga_jual_kantin || 0);
             const untungKantin = Math.round(omzet * (PERSEN_KANTIN / 100));
-            const totalBayar = omzet - untungKantin;
-            return { b, terjual, retur, omzet, untungKantin, totalBayar };
+            return { b, terjual, retur, omzet, untungKantin, totalBayar: omzet - untungKantin };
         }
 
         function updateRingkasanForm() {
@@ -344,15 +367,13 @@
             const untung = a.untung_kantin != null ? Number(a.untung_kantin) : Math.round(omzet * (PERSEN_KANTIN / 100));
             const bersih = a.nominal_bersih != null ? Number(a.nominal_bersih) : (omzet - untung);
             const nama = a.profiles?.nama_lengkap || getNamaAkun(currentProfile, currentUser);
-            const tglAmbil = formatTglLengkap(a.tanggal_ambil || a.tanggal);
             const statusText = a.status_bayar === 'sudah_dibayar'
                 ? `SUDAH DIBAYAR (${a.dikonfirmasi_at ? formatTglLengkap(a.dikonfirmasi_at) : 'Terkonfirmasi'})`
                 : 'MENUNGGU KONFIRMASI ADMIN';
-
             const lines = [
                 `Assalamu'alaikum Kantin Al Bashiroh, mohon konfirmasi pembayaran hasil titipan:`,
                 `Punya: ${nama}`,
-                `Tanggal Ambil: ${tglAmbil}`,
+                `Tanggal Ambil: ${formatTglLengkap(a.tanggal_ambil || a.tanggal)}`,
                 `Barang: ${b ? `${b.nama_barang} (Masuk ${formatTgl(b.tanggal)})` : (a.rincian_terjual || '-')}`,
                 `Terjual: ${a.qty_terjual || 0} pcs | Retur/Rusak: ${a.qty_retur || 0} pcs`,
                 `Untung Kantin (10%): ${formatRp(untung)}`,
@@ -361,7 +382,6 @@
                 `Status: ${statusText}`
             ];
             if (a.keterangan) lines.push(`Note: ${a.keterangan}`);
-
             window.open(`https://wa.me/${WA_TARGET}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
         }
 
@@ -386,44 +406,35 @@
             const password = document.getElementById('auth-password').value;
             const nama = document.getElementById('auth-name').value.trim();
             if (!nama) return showAlert('Nama lengkap / nama usaha wajib diisi saat daftar.');
-
-            const { data, error } = await supabaseClient.auth.signUp({
-                email, password, options: { data: { nama_lengkap: nama } }
-            });
+            const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { nama_lengkap: nama } } });
             if (error) return showAlert(error.message);
-
             if (data.user) {
-                await supabaseClient.from('profiles').upsert({
-                    id: data.user.id, email, nama_lengkap: nama, role: 'supplier'
-                }, { onConflict: 'id' });
+                await supabaseClient.from('profiles').upsert({ id: data.user.id, email, nama_lengkap: nama, role: 'supplier' }, { onConflict: 'id' });
                 showAlert('Pendaftaran berhasil! Silakan login.', false);
                 toggleAuthMode();
             }
         }
 
         async function handleLogin() {
-            const email = document.getElementById('auth-email').value.trim();
-            const password = document.getElementById('auth-password').value;
-            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            const { error } = await supabaseClient.auth.signInWithPassword({
+                email: document.getElementById('auth-email').value.trim(),
+                password: document.getElementById('auth-password').value
+            });
             if (error) return showAlert('Login gagal: ' + error.message);
             checkUser();
         }
 
         async function editNamaProfil() {
-            const namaSekarang = getNamaAkun(currentProfile, currentUser);
-            const namaBaru = prompt('Masukkan Nama Lengkap / Nama Usaha:', namaSekarang);
+            const namaBaru = prompt('Masukkan Nama Lengkap / Nama Usaha:', getNamaAkun(currentProfile, currentUser));
             if (!namaBaru || !namaBaru.trim()) return;
-            const cleanName = namaBaru.trim();
-            await supabaseClient.auth.updateUser({ data: { nama_lengkap: cleanName } });
-            const { error } = await supabaseClient.from('profiles').update({ nama_lengkap: cleanName }).eq('id', currentUser.id);
+            const clean = namaBaru.trim();
+            await supabaseClient.auth.updateUser({ data: { nama_lengkap: clean } });
+            const { error } = await supabaseClient.from('profiles').update({ nama_lengkap: clean }).eq('id', currentUser.id);
             if (error) return alert('Gagal update nama: ' + error.message);
             await checkUser();
         }
 
-        async function logout() {
-            await supabaseClient.auth.signOut();
-            location.reload();
-        }
+        async function logout() { await supabaseClient.auth.signOut(); location.reload(); }
 
         function setAdminMode(mode) {
             adminViewMode = mode;
@@ -443,32 +454,30 @@
         }
 
         function onFilterChange() {
-            const val = document.getElementById('filter-supplier').value;
-            adminViewMode = val === currentUser.id ? 'mine' : 'all';
+            adminViewMode = document.getElementById('filter-supplier').value === currentUser.id ? 'mine' : 'all';
             renderAll();
         }
 
         async function checkUser() {
-            const { data: { user } } = await supabaseClient.auth.getUser();
-            if (!user) return;
-            currentUser = user;
-            const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
-            currentProfile = profile || { id: user.id, nama_lengkap: getNamaAkun(null, user), role: 'supplier' };
+            try {
+                const { data: { user } } = await supabaseClient.auth.getUser();
+                if (!user) return;
+                currentUser = user;
+                const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
+                currentProfile = profile || { id: user.id, nama_lengkap: getNamaAkun(null, user), role: 'supplier' };
 
-            document.getElementById('auth-section').classList.add('hidden');
-            document.getElementById('navbar').classList.remove('hidden');
-            document.getElementById('dashboard-section').classList.remove('hidden');
-
-            const namaTampil = getNamaAkun(currentProfile, currentUser);
-            const roleLabel = currentProfile.role === 'admin' ? 'ADMIN & SUPPLIER' : 'SUPPLIER';
-            document.getElementById('user-info').innerText = `${namaTampil} (${roleLabel})`;
-
-            if (currentProfile.role === 'admin') {
-                document.getElementById('admin-toolbar').classList.remove('hidden');
-                document.getElementById('link-admin').classList.remove('hidden');
+                document.getElementById('auth-section').classList.add('hidden');
+                document.getElementById('navbar').classList.remove('hidden');
+                document.getElementById('dashboard-section').classList.remove('hidden');
+                document.getElementById('user-info').innerText = `${getNamaAkun(currentProfile, currentUser)} (${currentProfile.role === 'admin' ? 'ADMIN & SUPPLIER' : 'SUPPLIER'})`;
+                if (currentProfile.role === 'admin') {
+                    document.getElementById('admin-toolbar').classList.remove('hidden');
+                    document.getElementById('link-admin').classList.remove('hidden');
+                }
+                await loadData();
+            } finally {
+                hideSplash();
             }
-
-            loadData();
         }
 
         async function loadData() {
@@ -478,7 +487,6 @@
                 supabaseClient.from('pengambilan_dana').select('*, profiles(nama_lengkap)').order('tanggal', { ascending: false })
             ];
             if (isAdmin) promises.push(supabaseClient.from('profiles').select('*').order('nama_lengkap'));
-
             const results = await Promise.all(promises);
             allBarang = results[0].data || [];
             allAmbil = results[1].data || [];
@@ -489,12 +497,10 @@
                 const currentVal = select.value || 'all';
                 select.innerHTML = '<option value="all">Semua Supplier</option>';
                 allProfiles.forEach(p => {
-                    const label = p.id === currentUser.id ? `${p.nama_lengkap} (Saya)` : p.nama_lengkap;
-                    select.innerHTML += `<option value="${p.id}">${label}</option>`;
+                    select.innerHTML += `<option value="${p.id}">${p.id === currentUser.id ? `${p.nama_lengkap} (Saya)` : p.nama_lengkap}</option>`;
                 });
                 select.value = adminViewMode === 'mine' ? currentUser.id : currentVal;
             }
-
             renderAll();
         }
 
@@ -513,14 +519,7 @@
             barangFiltered.forEach(b => {
                 totalTitipan += Number(b.jumlah) * Number(b.harga_jual_kantin);
                 const sisa = getSisaStok(b.id);
-                tbBarang.innerHTML += `
-                    <tr>
-                        <td class="p-2 whitespace-nowrap">${formatTgl(b.tanggal)}</td>
-                        <td class="p-2 font-medium">${b.nama_barang}</td>
-                        <td class="p-2 text-center">${b.jumlah}</td>
-                        <td class="p-2 text-center font-semibold ${sisa > 0 ? 'text-blue-600' : 'text-slate-400'}">${sisa}</td>
-                        <td class="p-2 text-right">${formatRp(b.harga_jual_kantin)}</td>
-                    </tr>`;
+                tbBarang.innerHTML += `<tr><td class="p-2 whitespace-nowrap">${formatTgl(b.tanggal)}</td><td class="p-2 font-medium">${b.nama_barang}</td><td class="p-2 text-center">${b.jumlah}</td><td class="p-2 text-center font-semibold ${sisa > 0 ? 'text-blue-600' : 'text-slate-400'}">${sisa}</td><td class="p-2 text-right">${formatRp(b.harga_jual_kantin)}</td></tr>`;
             });
 
             const tbAmbil = document.getElementById('tabel-ambil');
@@ -534,50 +533,26 @@
 
                 const b = allBarang.find(x => Number(x.id) === Number(a.barang_masuk_id));
                 const judulBarang = b ? `${b.nama_barang} (Masuk ${formatTgl(b.tanggal)})` : (a.rincian_terjual || '-');
-                const tglAmbilRaw = a.tanggal_ambil || a.tanggal;
                 const isPaid = a.status_bayar === 'sudah_dibayar';
-                const badgeStatus = isPaid
+                const badge = isPaid
                     ? `<span class="inline-block bg-emerald-100 text-emerald-700 text-[10px] font-bold px-1.5 py-0.5 rounded">Sudah Dibayar${a.dikonfirmasi_at ? ` (${formatTgl(a.dikonfirmasi_at)})` : ''}</span>`
                     : `<span class="inline-block bg-amber-100 text-amber-800 text-[10px] font-bold px-1.5 py-0.5 rounded">Menunggu Konfirmasi Admin</span>`;
 
-                tbAmbil.innerHTML += `
-                    <tr>
-                        <td class="p-2 whitespace-nowrap">${formatTgl(tglAmbilRaw)}</td>
-                        <td class="p-2">
-                            <div class="font-medium text-slate-800">${judulBarang}</div>
-                            <div class="text-[10px] text-slate-600">Laku: <b>${a.qty_terjual || 0}</b> | Retur/Rusak: <b>${a.qty_retur || 0}</b> | Ke: ${a.tujuan_kirim || '-'}</div>
-                            <div class="mt-1">${badgeStatus}</div>
-                        </td>
-                        <td class="p-2 text-right font-bold text-amber-700 whitespace-nowrap">
-                            ${formatRp(bersih)}
-                            <div class="text-[10px] text-emerald-600">Untung: ${formatRp(untung)}</div>
-                        </td>
-                        <td class="p-2 text-center whitespace-nowrap">
-                            <button onclick="nagihWA(${a.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] px-2 py-1 rounded font-semibold">WA</button>
-                        </td>
-                    </tr>`;
+                tbAmbil.innerHTML += `<tr><td class="p-2 whitespace-nowrap">${formatTgl(a.tanggal_ambil || a.tanggal)}</td><td class="p-2"><div class="font-medium text-slate-800">${judulBarang}</div><div class="text-[10px] text-slate-600">Laku: <b>${a.qty_terjual || 0}</b> | Retur/Rusak: <b>${a.qty_retur || 0}</b> | Ke: ${a.tujuan_kirim || '-'}</div><div class="mt-1">${badge}</div></td><td class="p-2 text-right font-bold text-amber-700 whitespace-nowrap">${formatRp(bersih)}<div class="text-[10px] text-emerald-600">Untung: ${formatRp(untung)}</div></td><td class="p-2 text-center whitespace-nowrap"><button onclick="nagihWA(${a.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] px-2 py-1 rounded font-semibold">WA</button></td></tr>`;
             });
 
             populateDropdownBarang();
-
             document.getElementById('stat-modal').innerText = formatRp(totalTitipan);
             document.getElementById('stat-jual').innerText = formatRp(totalTitipan);
             document.getElementById('stat-diambil').innerText = formatRp(totalDiambil);
-
-            if (isViewingMine) {
-                document.getElementById('label-profit').innerText = 'Hak Saya (90% Laku)';
-                document.getElementById('stat-profit').innerText = formatRp(totalDiambil);
-            } else {
-                document.getElementById('label-profit').innerText = 'Untung Kantin (10% Tetap)';
-                document.getElementById('stat-profit').innerText = formatRp(totalUntung);
-            }
+            document.getElementById('label-profit').innerText = isViewingMine ? 'Hak Saya (90% Laku)' : 'Untung Kantin (10% Tetap)';
+            document.getElementById('stat-profit').innerText = formatRp(isViewingMine ? totalDiambil : totalUntung);
         }
 
         async function tambahBarang(e) {
             e.preventDefault();
             const hargaJual = Number(document.getElementById('in-jual').value);
             if (hargaJual <= 0 || hargaJual > MAX_HARGA_JUAL) return alert('Harga jual maksimal Rp 7.000.');
-
             const { error } = await supabaseClient.from('barang_masuk').insert({
                 supplier_id: currentUser.id,
                 nama_barang: document.getElementById('in-nama').value.trim(),
@@ -594,11 +569,7 @@
             e.preventDefault();
             const { b, terjual, retur, omzet, untungKantin, totalBayar } = hitungForm();
             if (!b) return alert('Pilih barang titipan terlebih dahulu.');
-
-            const sisa = getSisaStok(b.id);
-            if (terjual + retur > sisa) {
-                return alert(`Jumlah terjual + tidak laku/rusak (${terjual + retur}) melebihi sisa stok (${sisa} pcs).`);
-            }
+            if (terjual + retur > getSisaStok(b.id)) return alert('Jumlah terjual + tidak laku/rusak melebihi sisa stok.');
 
             const { error } = await supabaseClient.from('pengambilan_dana').insert({
                 supplier_id: b.supplier_id,
@@ -621,7 +592,7 @@
             loadData();
         }
 
-        checkUser();
+        checkUser().finally(hideSplash);
     </script>
 </body>
 </html>
