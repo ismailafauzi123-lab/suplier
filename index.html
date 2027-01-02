@@ -168,10 +168,18 @@
                             <input type="number" id="in-jual" required min="1" max="7000" class="w-full border rounded px-3 py-2 text-sm" placeholder="2500">
                         </div>
                     </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Foto Barang Titipan (Opsional)</label>
+                        <input type="file" id="in-foto" accept="image/*" capture="environment" onchange="previewFotoTitipan(event)" class="w-full border rounded px-3 py-1.5 text-xs bg-white">
+                        <div id="preview-foto-wrap" class="hidden mt-2 flex items-center gap-3">
+                            <img id="preview-foto-img" src="" alt="Preview Foto" class="w-16 h-16 rounded-lg object-cover border">
+                            <button type="button" onclick="hapusPreviewFoto()" class="text-xs text-rose-600 font-semibold underline">Hapus Foto</button>
+                        </div>
+                    </div>
                     <p class="text-[11px] text-slate-600 bg-amber-50 border border-amber-200 rounded p-2">
                         Keterangan: <b>10% dari harga jual untuk kantin</b> (tanpa perubahan). Harga jual maksimal <b>Rp 7.000</b>.
                     </p>
-                    <button type="submit" class="w-full bg-navy text-gold font-bold py-2.5 rounded text-sm hover:bg-slate-800 transition">Simpan Barang Masuk</button>
+                    <button type="submit" id="btn-simpan-barang" class="w-full bg-navy text-gold font-bold py-2.5 rounded text-sm hover:bg-slate-800 transition">Simpan Barang Masuk</button>
                 </form>
             </div>
 
@@ -289,6 +297,52 @@
         function hideSplash() {
             const el = document.getElementById('splash-screen');
             if (el) setTimeout(() => el.classList.add('hide'), 350);
+        }
+
+        function previewFotoTitipan(e) {
+            const file = e.target.files?.[0];
+            const wrap = document.getElementById('preview-foto-wrap');
+            const img = document.getElementById('preview-foto-img');
+            if (!file) { wrap.classList.add('hidden'); img.src = ''; return; }
+            const reader = new FileReader();
+            reader.onload = () => { img.src = reader.result; wrap.classList.remove('hidden'); };
+            reader.readAsDataURL(file);
+        }
+
+        function hapusPreviewFoto() {
+            document.getElementById('in-foto').value = '';
+            document.getElementById('preview-foto-wrap').classList.add('hidden');
+            document.getElementById('preview-foto-img').src = '';
+        }
+
+        async function kompresGambar(file, maxSide = 900, quality = 0.75) {
+            const dataUrl = await new Promise((resolve, reject) => {
+                const r = new FileReader();
+                r.onload = () => resolve(r.result);
+                r.onerror = reject;
+                r.readAsDataURL(file);
+            });
+            const img = await new Promise((resolve, reject) => {
+                const el = new Image();
+                el.onload = () => resolve(el);
+                el.onerror = reject;
+                el.src = dataUrl;
+            });
+            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob || file), 'image/jpeg', quality));
+        }
+
+        async function uploadFotoTitipan(file, userId) {
+            const blob = await kompresGambar(file);
+            const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+            const { error } = await supabaseClient.storage.from('titipan-foto').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+            if (error) throw error;
+            const { data } = supabaseClient.storage.from('titipan-foto').getPublicUrl(path);
+            return data.publicUrl;
         }
 
         let isRegister = false, currentUser = null, currentProfile = null, adminViewMode = 'all';
@@ -519,7 +573,10 @@
             barangFiltered.forEach(b => {
                 totalTitipan += Number(b.jumlah) * Number(b.harga_jual_kantin);
                 const sisa = getSisaStok(b.id);
-                tbBarang.innerHTML += `<tr><td class="p-2 whitespace-nowrap">${formatTgl(b.tanggal)}</td><td class="p-2 font-medium">${b.nama_barang}</td><td class="p-2 text-center">${b.jumlah}</td><td class="p-2 text-center font-semibold ${sisa > 0 ? 'text-blue-600' : 'text-slate-400'}">${sisa}</td><td class="p-2 text-right">${formatRp(b.harga_jual_kantin)}</td></tr>`;
+                const thumb = b.foto_url
+                    ? `<a href="${b.foto_url}" target="_blank" rel="noopener"><img src="${b.foto_url}" alt="${b.nama_barang}" class="w-9 h-9 rounded object-cover border inline-block mr-2 align-middle"></a>`
+                    : '';
+                tbBarang.innerHTML += `<tr><td class="p-2 whitespace-nowrap">${formatTgl(b.tanggal)}</td><td class="p-2 font-medium">${thumb}<span>${b.nama_barang}</span></td><td class="p-2 text-center">${b.jumlah}</td><td class="p-2 text-center font-semibold ${sisa > 0 ? 'text-blue-600' : 'text-slate-400'}">${sisa}</td><td class="p-2 text-right">${formatRp(b.harga_jual_kantin)}</td></tr>`;
             });
 
             const tbAmbil = document.getElementById('tabel-ambil');
@@ -553,16 +610,35 @@
             e.preventDefault();
             const hargaJual = Number(document.getElementById('in-jual').value);
             if (hargaJual <= 0 || hargaJual > MAX_HARGA_JUAL) return alert('Harga jual maksimal Rp 7.000.');
-            const { error } = await supabaseClient.from('barang_masuk').insert({
-                supplier_id: currentUser.id,
-                nama_barang: document.getElementById('in-nama').value.trim(),
-                jumlah: Number(document.getElementById('in-qty').value),
-                harga_modal_supplier: hargaJual,
-                harga_jual_kantin: hargaJual
-            });
-            if (error) return alert('Gagal menyimpan: ' + error.message);
-            e.target.reset();
-            loadData();
+
+            const btn = document.getElementById('btn-simpan-barang');
+            btn.disabled = true;
+            btn.innerText = 'Menyimpan...';
+
+            try {
+                const fileFoto = document.getElementById('in-foto')?.files?.[0] || null;
+                let fotoUrl = null;
+                if (fileFoto) fotoUrl = await uploadFotoTitipan(fileFoto, currentUser.id);
+
+                const { error } = await supabaseClient.from('barang_masuk').insert({
+                    supplier_id: currentUser.id,
+                    nama_barang: document.getElementById('in-nama').value.trim(),
+                    jumlah: Number(document.getElementById('in-qty').value),
+                    harga_modal_supplier: hargaJual,
+                    harga_jual_kantin: hargaJual,
+                    foto_url: fotoUrl
+                });
+                if (error) return alert('Gagal menyimpan: ' + error.message);
+
+                e.target.reset();
+                hapusPreviewFoto();
+                await loadData();
+            } catch (err) {
+                alert('Gagal upload foto: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Simpan Barang Masuk';
+            }
         }
 
         async function tambahPengambilan(e) {
