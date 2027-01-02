@@ -49,7 +49,7 @@
             </div>
             <div class="flex flex-wrap gap-2">
                 <button id="btn-install-admin" onclick="installAdminPWA()" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded font-bold transition">Install Admin</button>
-                <button onclick="exportSpreadsheet()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Export Excel/CSV</button>
+                <button onclick="exportSpreadsheet()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Export Spreadsheet</button>
                 <button onclick="window.print()" class="bg-gold hover:bg-amber-400 text-navy text-xs px-3 py-1.5 rounded font-bold transition">Export PDF</button>
                 <a href="index.html" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Ke Halaman Supplier</a>
                 <button onclick="logout()" class="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Keluar</button>
@@ -357,30 +357,128 @@
         function exportSpreadsheet() {
             const filterId = document.getElementById('filter-supplier').value;
             const ambilFiltered = filterId === 'all' ? allAmbil : allAmbil.filter(a => a.supplier_id === filterId);
-            const rows = [['Tanggal Ambil', 'Supplier', 'Barang', 'Terjual', 'Retur/Rusak', 'Tujuan', 'Nominal Dibayar', 'Untung Kantin', 'Status']];
-            ambilFiltered.forEach(a => {
+            const barangFiltered = filterId === 'all' ? allBarang : allBarang.filter(b => b.supplier_id === filterId);
+
+            const esc = (v) => String(v ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            const rowsAmbil = ambilFiltered.map(a => {
                 const b = allBarang.find(x => Number(x.id) === Number(a.barang_masuk_id));
                 const omzet = Number(a.jumlah_uang || 0);
                 const untung = a.untung_kantin != null ? Number(a.untung_kantin) : Math.round(omzet * (PERSEN_KANTIN / 100));
                 const bersih = a.nominal_bersih != null ? Number(a.nominal_bersih) : (omzet - untung);
-                rows.push([
-                    formatTgl(a.tanggal_ambil || a.tanggal),
-                    a.profiles?.nama_lengkap || '-',
-                    b ? b.nama_barang : (a.rincian_terjual || '-'),
-                    a.qty_terjual || 0,
-                    a.qty_retur || 0,
-                    a.tujuan_kirim || '-',
-                    bersih,
-                    untung,
-                    a.status_bayar || 'menunggu'
-                ]);
-            });
-            const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+                const statusLabel = a.status_bayar === 'sudah_dibayar' ? 'Sudah Dibayar' : 'Menunggu';
+
+                return `
+                    <tr>
+                        <td class="txt">${esc(formatTgl(a.tanggal_ambil || a.tanggal))}</td>
+                        <td class="txt">${esc(a.profiles?.nama_lengkap || '-')}</td>
+                        <td class="txt">${esc(b ? b.nama_barang : (a.rincian_terjual || '-'))}</td>
+                        <td class="num">${Number(a.qty_terjual || 0)}</td>
+                        <td class="num">${Number(a.qty_retur || 0)}</td>
+                        <td class="txt">${esc(a.tujuan_kirim || '-')}</td>
+                        <td class="num">${bersih}</td>
+                        <td class="num">${untung}</td>
+                        <td class="txt">${esc(statusLabel)}</td>
+                    </tr>`;
+            }).join('');
+
+            const totalTitipan = barangFiltered.reduce((sum, b) => sum + Number(b.jumlah) * Number(b.harga_jual_kantin), 0);
+            const totalDibayar = ambilFiltered
+                .filter(a => a.status_bayar === 'sudah_dibayar')
+                .reduce((sum, a) => {
+                    const omzet = Number(a.jumlah_uang || 0);
+                    const untung = a.untung_kantin != null ? Number(a.untung_kantin) : Math.round(omzet * (PERSEN_KANTIN / 100));
+                    return sum + (a.nominal_bersih != null ? Number(a.nominal_bersih) : (omzet - untung));
+                }, 0);
+            const totalUntungSupplier = ambilFiltered.reduce((sum, a) => {
+                const omzet = Number(a.jumlah_uang || 0);
+                return sum + (a.untung_kantin != null ? Number(a.untung_kantin) : Math.round(omzet * (PERSEN_KANTIN / 100)));
+            }, 0);
+            const totalKas = filterId === 'all' ? allKas.reduce((sum, k) => sum + Number(k.perubahan || 0), 0) : 0;
+
+            const rowsKas = (filterId === 'all' ? allKas : []).map(k => `
+                <tr>
+                    <td class="txt">${esc(formatTgl(k.created_at))}</td>
+                    <td class="txt">${Number(k.perubahan || 0) >= 0 ? 'Tambah' : 'Kurang'}</td>
+                    <td class="txt">${esc(k.keterangan || '-')}</td>
+                    <td class="num">${Number(k.perubahan || 0)}</td>
+                </tr>
+            `).join('');
+
+            const htmlExcel = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                      xmlns:x="urn:schemas-microsoft-com:office:excel"
+                      xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta charset="UTF-8">
+                    <style>
+                        table { border-collapse: collapse; font-family: Calibri, Arial, sans-serif; font-size: 11pt; }
+                        th { background: #0f172a; color: #d4af37; font-weight: bold; border: 1px solid #cbd5e1; padding: 6px 8px; }
+                        td { border: 1px solid #cbd5e1; padding: 5px 8px; }
+                        .txt { mso-number-format: "\\@"; }
+                        .num { mso-number-format: "#,##0"; text-align: right; }
+                        .summary th { background: #1e293b; color: #ffffff; }
+                    </style>
+                </head>
+                <body>
+                    <h3>Rekap Kantin Al Bashiroh</h3>
+                    <table class="summary">
+                        <tr>
+                            <th>Total Titipan</th>
+                            <th>Sudah Diambil</th>
+                            <th>Untung Supplier (10%)</th>
+                            <th>Penyesuaian Kas</th>
+                            <th>Total Keuntungan Kantin</th>
+                        </tr>
+                        <tr>
+                            <td class="num">${totalTitipan}</td>
+                            <td class="num">${totalDibayar}</td>
+                            <td class="num">${totalUntungSupplier}</td>
+                            <td class="num">${totalKas}</td>
+                            <td class="num">${totalUntungSupplier + totalKas}</td>
+                        </tr>
+                    </table>
+                    <br>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tanggal Ambil</th>
+                                <th>Supplier</th>
+                                <th>Barang</th>
+                                <th>Terjual</th>
+                                <th>Retur/Rusak</th>
+                                <th>Tujuan</th>
+                                <th>Nominal Dibayar</th>
+                                <th>Untung Kantin</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsAmbil}</tbody>
+                    </table>
+                    <br>
+                    <h4>Mutasi Kas / Penyesuaian Keuntungan Kantin</h4>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Jenis</th>
+                                <th>Keterangan</th>
+                                <th>Nominal</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsKas || '<tr><td colspan="4">Tidak ada penyesuaian</td></tr>'}</tbody>
+                    </table>
+                </body>
+                </html>`;
+
+            const blob = new Blob(['\uFEFF' + htmlExcel], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = `laporan-kantin-al-bashiroh-${new Date().toISOString().slice(0, 10)}.csv`;
+            link.download = `laporan-kantin-al-bashiroh-${new Date().toISOString().slice(0, 10)}.xls`;
             link.click();
             URL.revokeObjectURL(url);
         }
@@ -396,7 +494,8 @@
             barangFiltered.forEach(b => {
                 const nilai = Number(b.jumlah) * Number(b.harga_jual_kantin);
                 totalTitipan += nilai;
-                mutasiTitipan.push({ ts: new Date(b.tanggal).getTime(), tgl: formatTgl(b.tanggal), sumber: b.profiles?.nama_lengkap || '-', ket: `${b.nama_barang} (${b.jumlah} pcs x ${formatRp(b.harga_jual_kantin)})`, nominal: nilai });
+                const infoFoto = b.foto_url ? ` — <a href="${b.foto_url}" target="_blank" rel="noopener" class="underline text-blue-600">Lihat Foto</a>` : '';
+                mutasiTitipan.push({ ts: new Date(b.tanggal).getTime(), tgl: formatTgl(b.tanggal), sumber: b.profiles?.nama_lengkap || '-', ket: `${b.nama_barang} (${b.jumlah} pcs x ${formatRp(b.harga_jual_kantin)})${infoFoto}`, nominal: nilai });
             });
 
             const tbAmbil = document.getElementById('tabel-ambil');
